@@ -26,6 +26,7 @@ services:
     command: sh -c "bun apps/server/src/db/migrate.ts apply && bun apps/server/src/index.ts"
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/offer_lens
+      REDIS_URL: redis://redis:6379
       SERVER_PORT: 3000
       WEB_ORIGIN: http://localhost:8080
       JWT_SECRET: acceptance-environment-secret-change-me
@@ -33,6 +34,8 @@ services:
       NODE_ENV: development
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     expose:
       - "3000"
@@ -49,6 +52,14 @@ services:
       - offer_lens_postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d offer_lens"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 2s
       timeout: 3s
       retries: 20
