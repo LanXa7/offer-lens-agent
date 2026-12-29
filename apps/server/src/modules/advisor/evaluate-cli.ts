@@ -1,12 +1,12 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { runAgentEvaluation } from "./evaluation";
+import { mkdir, writeFile } from "node:fs/promises"
+import { dirname, resolve } from "node:path"
+import { runAgentEvaluation } from "./evaluation"
 
-const outputPath = resolve(process.cwd(), "evaluation/agent-evaluation-report.md");
-const report = await runAgentEvaluation();
-const categories = [...new Set(report.cases.map((item) => item.category))];
-const failures = report.cases.filter((item) => !item.passed);
-const percent = (value: number) => (value * 100).toFixed(1) + "%";
+const outputPath = resolve(process.cwd(), "evaluation/agent-evaluation-report.md")
+const report = await runAgentEvaluation()
+const categories = [...new Set(report.cases.map((item) => item.category))]
+const failures = report.cases.filter((item) => !item.passed)
+const percent = (value: number) => (value * 100).toFixed(1) + "%"
 const lines = [
   "# Agent evaluation report",
   "",
@@ -37,7 +37,7 @@ const lines = [
   "## Coverage",
   "",
   ...categories.map((category) => {
-    const selected = report.cases.filter((item) => item.category === category);
+    const selected = report.cases.filter((item) => item.category === category)
     return (
       "- " +
       category +
@@ -46,7 +46,7 @@ const lines = [
       " cases, " +
       selected.filter((item) => item.passed).length +
       " passed"
-    );
+    )
   }),
   "",
   "## Failure analysis",
@@ -86,11 +86,11 @@ const lines = [
   "```json",
   JSON.stringify(report.traces, null, 2),
   "```",
-];
+]
 
-await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, lines.join("\n") + "\n", "utf8");
-console.log("Wrote " + outputPath);
+await mkdir(dirname(outputPath), { recursive: true })
+await writeFile(outputPath, lines.join("\n") + "\n", "utf8")
+console.log("Wrote " + outputPath)
 console.log(
   JSON.stringify(
     {
@@ -101,4 +101,4 @@ console.log(
     null,
     2,
   ),
-);
+)

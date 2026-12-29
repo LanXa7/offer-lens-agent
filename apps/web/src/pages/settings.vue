@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { eden } from "../api/eden";
+import { computed, ref } from "vue"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
+import { eden } from "../api/eden"
 
-const queryClient = useQueryClient();
-const model = ref("deepseek-chat");
-const apiKey = ref("");
-const errorMessage = ref("");
-const successMessage = ref("");
+const queryClient = useQueryClient()
+const model = ref("deepseek-chat")
+const apiKey = ref("")
+const errorMessage = ref("")
+const successMessage = ref("")
 const configQuery = useQuery({
   queryKey: ["model-config"],
   queryFn: async () => {
-    const result = await eden["model-config"].get();
-    if (result.error) throw new Error("无法读取模型配置，请稍后重试");
-    if (!result.data || "success" in result.data) return null;
-    model.value = result.data.model;
-    return result.data;
+    const result = await eden["model-config"].get()
+    if (result.error) throw new Error("无法读取模型配置，请稍后重试")
+    if (!result.data || "success" in result.data) return null
+    model.value = result.data.model
+    return result.data
   },
-});
-const savedConfig = computed(() => configQuery.data.value ?? null);
+})
+const savedConfig = computed(() => configQuery.data.value ?? null)
 
 const saveConfig = useMutation({
   mutationFn: async () => {
@@ -26,65 +26,63 @@ const saveConfig = useMutation({
       provider: "deepseek",
       model: model.value.trim(),
       apiKey: apiKey.value,
-    });
+    })
     if (result.error || (result.data && "success" in result.data && !result.data.success)) {
       const message =
         result.data && "success" in result.data
           ? result.data.error.message
-          : "保存失败，请检查配置后重试";
-      throw new Error(message);
+          : "保存失败，请检查配置后重试"
+      throw new Error(message)
     }
-    return result.data;
+    return result.data
   },
   onSuccess: async () => {
-    apiKey.value = "";
-    errorMessage.value = "";
-    successMessage.value = "模型配置已加密保存";
-    await queryClient.invalidateQueries({ queryKey: ["model-config"] });
+    apiKey.value = ""
+    errorMessage.value = ""
+    successMessage.value = "模型配置已加密保存"
+    await queryClient.invalidateQueries({ queryKey: ["model-config"] })
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 const testConfig = useMutation({
   mutationFn: async () => {
-    const result = await eden["model-config"].test.post();
+    const result = await eden["model-config"].test.post()
     if (result.error || (result.data && "success" in result.data && !result.data.success)) {
       const message =
-        result.data && "success" in result.data
-          ? result.data.error.message
-          : "连接测试失败，请重试";
-      throw new Error(message);
+        result.data && "success" in result.data ? result.data.error.message : "连接测试失败，请重试"
+      throw new Error(message)
     }
-    return result.data;
+    return result.data
   },
   onSuccess: () => {
-    errorMessage.value = "";
-    successMessage.value = "模型服务连接成功";
+    errorMessage.value = ""
+    successMessage.value = "模型服务连接成功"
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 const deleteConfig = useMutation({
   mutationFn: async () => {
-    const result = await eden["model-config"].delete();
-    if (result.error) throw new Error("删除配置失败，请稍后重试");
+    const result = await eden["model-config"].delete()
+    if (result.error) throw new Error("删除配置失败，请稍后重试")
   },
   onSuccess: async () => {
-    apiKey.value = "";
-    model.value = "deepseek-chat";
-    errorMessage.value = "";
-    successMessage.value = "模型配置已删除";
-    await queryClient.invalidateQueries({ queryKey: ["model-config"] });
+    apiKey.value = ""
+    model.value = "deepseek-chat"
+    errorMessage.value = ""
+    successMessage.value = "模型配置已删除"
+    await queryClient.invalidateQueries({ queryKey: ["model-config"] })
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 </script>
 
 <template>

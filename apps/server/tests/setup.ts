@@ -1,1 +1,1 @@
-process.env.JWT_SECRET ??= "offer-lens-vitest-secret";
+process.env.JWT_SECRET ??= "offer-lens-vitest-secret"

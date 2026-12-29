@@ -4,7 +4,7 @@ export class AuthError extends Error {
     readonly status: 401 | 429,
     readonly code = "AUTH_ERROR",
   ) {
-    super(message);
-    this.name = new.target.name;
+    super(message)
+    this.name = new.target.name
   }
 }

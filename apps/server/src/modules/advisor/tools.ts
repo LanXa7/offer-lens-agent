@@ -35,6 +35,17 @@ const profileFields = [
   "targetAdmissionYear",
 ] as const
 
+const advisorProfileFields = [
+  "undergraduateSchoolRank",
+  "undergraduateMajor",
+  "undergraduateGpa",
+  "toeflTotal",
+  "greTotal",
+  "targetDegree",
+  "targetMajor",
+  "targetAdmissionYear",
+] as const
+
 function jsonResult(value: unknown): ToolResult {
   const text = JSON.stringify(value)
   return {
@@ -79,15 +90,18 @@ export function createAdvisorTools(
     execute: async () => {
       const record = await getProfile(accountId)
       const profile = Object.fromEntries(
-        profileFields.flatMap((field) =>
+        advisorProfileFields.flatMap((field) =>
           typeof record[field] === "string" && record[field].trim() ? [[field, record[field]]] : [],
         ),
       )
-      const missingFields = profileFields.filter((field) => !(field in profile))
+      const missingFields = advisorProfileFields.filter((field) => !(field in profile))
       return jsonResult({
         status: Object.keys(profile).length ? "available" : "missing",
         profile,
         missingFields,
+        omittedFields: profileFields.filter(
+          (field) => !(advisorProfileFields as readonly string[]).includes(field),
+        ),
       })
     },
   })

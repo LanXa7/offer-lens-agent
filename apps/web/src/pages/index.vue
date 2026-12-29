@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from "vue";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { eden, setAuthToken } from "../api/eden";
-import {
-  emptyProfileForm,
-  profileFields,
-  toProfileUpdate,
-  type ProfileForm,
-} from "../profile-form";
+import { computed, onUnmounted, ref, watch } from "vue"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
+import { eden, setAuthToken } from "../api/eden"
+import { emptyProfileForm, profileFields, toProfileUpdate, type ProfileForm } from "../profile-form"
 
-const email = ref("");
-const code = ref("");
-const cooldown = ref(0);
-const accountEmail = ref<string>();
-const errorMessage = ref("");
-const successMessage = ref("");
-const queryClient = useQueryClient();
-const profileForm = ref<ProfileForm>(emptyProfileForm());
+const email = ref("")
+const code = ref("")
+const cooldown = ref(0)
+const accountEmail = ref<string>()
+const errorMessage = ref("")
+const successMessage = ref("")
+const queryClient = useQueryClient()
+const profileForm = ref<ProfileForm>(emptyProfileForm())
 const applicationForm = ref({
   schoolName: "",
   programName: "",
@@ -24,8 +19,8 @@ const applicationForm = ref({
   major: "",
   admissionYear: "",
   admissionSemester: "",
-});
-const editingApplicationId = ref<string>();
+})
+const editingApplicationId = ref<string>()
 const editApplicationForm = ref({
   schoolName: "",
   programName: "",
@@ -33,61 +28,61 @@ const editApplicationForm = ref({
   major: "",
   admissionYear: "",
   admissionSemester: "",
-});
-type ProfileData = Record<string, unknown>;
+})
+type ProfileData = Record<string, unknown>
 type ApplicationData = {
-  id: string;
-  schoolName: string;
-  programName: string | null;
-  degree: string | null;
-  major: string | null;
-  admissionYear: string;
-  admissionSemester: string | null;
-};
+  id: string
+  schoolName: string
+  programName: string | null
+  degree: string | null
+  major: string | null
+  admissionYear: string
+  admissionSemester: string | null
+}
 
 const profileQuery = useQuery({
   queryKey: ["student-profile"],
   enabled: computed(() => Boolean(accountEmail.value)),
   queryFn: async (): Promise<ProfileData> => {
-    const result = await eden["student-profile"].get();
+    const result = await eden["student-profile"].get()
     if (result.error || !result.data || ("success" in result.data && !result.data.success)) {
-      throw new Error("无法读取学生资料");
+      throw new Error("无法读取学生资料")
     }
-    return result.data as ProfileData;
+    return result.data as ProfileData
   },
-});
+})
 const applicationsQuery = useQuery({
   queryKey: ["applications"],
   enabled: computed(() => Boolean(accountEmail.value)),
   queryFn: async (): Promise<ApplicationData[]> => {
-    const result = await eden["student-profile"].applications.get();
+    const result = await eden["student-profile"].applications.get()
     if (result.error || !result.data || ("success" in result.data && !result.data.success)) {
-      throw new Error("无法读取申请列表");
+      throw new Error("无法读取申请列表")
     }
-    return result.data as ApplicationData[];
+    return result.data as ApplicationData[]
   },
-});
+})
 watch(
   () => profileQuery.data.value,
   (profile) => {
-    if (!profile) return;
+    if (!profile) return
     profileForm.value = Object.fromEntries(
       profileFields.map(([field]) => [field, String(profile[field] ?? "")]),
-    ) as ProfileForm;
+    ) as ProfileForm
   },
   { immediate: true },
-);
+)
 
 function logout() {
-  queryClient.removeQueries({ queryKey: ["student-profile"] });
-  queryClient.removeQueries({ queryKey: ["applications"] });
-  setAuthToken("");
-  accountEmail.value = undefined;
-  profileForm.value = emptyProfileForm();
+  queryClient.removeQueries({ queryKey: ["student-profile"] })
+  queryClient.removeQueries({ queryKey: ["applications"] })
+  setAuthToken("")
+  accountEmail.value = undefined
+  profileForm.value = emptyProfileForm()
 }
 
 function startEditing(application: ApplicationData) {
-  editingApplicationId.value = application.id;
+  editingApplicationId.value = application.id
   editApplicationForm.value = {
     schoolName: application.schoolName,
     programName: application.programName ?? "",
@@ -95,38 +90,38 @@ function startEditing(application: ApplicationData) {
     major: application.major ?? "",
     admissionYear: application.admissionYear,
     admissionSemester: application.admissionSemester ?? "",
-  };
+  }
 }
 
 const updateProfile = useMutation({
   mutationFn: async () => {
-    const result = await eden["student-profile"].patch(toProfileUpdate(profileForm.value));
+    const result = await eden["student-profile"].patch(toProfileUpdate(profileForm.value))
     if (result.error || (result.data && "success" in result.data && !result.data.success)) {
-      throw new Error("保存失败，请检查填写内容");
+      throw new Error("保存失败，请检查填写内容")
     }
-    return result.data;
+    return result.data
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ["student-profile"] });
-    successMessage.value = "学生资料已保存";
-    errorMessage.value = "";
+    queryClient.invalidateQueries({ queryKey: ["student-profile"] })
+    successMessage.value = "学生资料已保存"
+    errorMessage.value = ""
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 
 const createApplication = useMutation({
   mutationFn: async () => {
     const result = await eden["student-profile"].applications.post({
       ...applicationForm.value,
       result: null,
-    });
-    if (result.error) throw new Error("添加申请失败，请检查必填字段");
+    })
+    if (result.error) throw new Error("添加申请失败，请检查必填字段")
   },
   onSuccess: () => {
-    queryClient.invalidateQueries({ queryKey: ["applications"] });
+    queryClient.invalidateQueries({ queryKey: ["applications"] })
     applicationForm.value = {
       schoolName: "",
       programName: "",
@@ -134,79 +129,79 @@ const createApplication = useMutation({
       major: "",
       admissionYear: "",
       admissionSemester: "",
-    };
+    }
   },
-});
+})
 
 const removeApplication = useMutation({
   mutationFn: async (applicationId: string) => {
-    const result = await eden["student-profile"].applications({ applicationId }).delete();
-    if (result.error) throw new Error("删除申请失败");
+    const result = await eden["student-profile"].applications({ applicationId }).delete()
+    if (result.error) throw new Error("删除申请失败")
   },
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ["applications"] }),
-});
+})
 const updateApplication = useMutation({
   mutationFn: async () => {
-    const applicationId = editingApplicationId.value;
-    if (!applicationId) throw new Error("请选择要编辑的申请");
+    const applicationId = editingApplicationId.value
+    if (!applicationId) throw new Error("请选择要编辑的申请")
     const result = await eden["student-profile"].applications({ applicationId }).patch({
       ...editApplicationForm.value,
-    });
-    if (result.error) throw new Error("保存申请失败，请检查必填字段");
+    })
+    if (result.error) throw new Error("保存申请失败，请检查必填字段")
   },
   onSuccess: () => {
-    editingApplicationId.value = undefined;
-    queryClient.invalidateQueries({ queryKey: ["applications"] });
+    editingApplicationId.value = undefined
+    queryClient.invalidateQueries({ queryKey: ["applications"] })
   },
-});
+})
 
 const cooldownTimer = setInterval(() => {
   if (cooldown.value > 0) {
-    cooldown.value -= 1;
+    cooldown.value -= 1
   }
-}, 1000);
-onUnmounted(() => clearInterval(cooldownTimer));
+}, 1000)
+onUnmounted(() => clearInterval(cooldownTimer))
 
 const requestCode = useMutation({
   mutationFn: async () => {
-    const result = await eden.auth.code.post({ email: email.value.trim() });
+    const result = await eden.auth.code.post({ email: email.value.trim() })
     if (result.error || (result.data && "success" in result.data && !result.data.success)) {
-      throw new Error("验证码发送失败，请稍后重试");
+      throw new Error("验证码发送失败，请稍后重试")
     }
   },
   onSuccess: () => {
-    cooldown.value = 60;
-    errorMessage.value = "";
-    successMessage.value = "验证码已发送，请检查邮箱";
+    cooldown.value = 60
+    errorMessage.value = ""
+    successMessage.value = "验证码已发送，请检查邮箱"
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 
 const verifyCode = useMutation({
   mutationFn: async () => {
     const result = await eden.auth.verify.post({
       email: email.value.trim(),
       code: code.value,
-    });
+    })
     if (result.error || !result.data || !("account" in result.data) || !("token" in result.data)) {
-      throw new Error("验证码无效或已过期，请检查后重试");
+      throw new Error("验证码无效或已过期，请检查后重试")
     }
-    setAuthToken(result.data.token);
-    return result.data.account;
+    setAuthToken(result.data.token)
+    return result.data.account
   },
   onSuccess: (account) => {
-    accountEmail.value = account.email;
-    errorMessage.value = "";
-    successMessage.value = "登录成功";
+    accountEmail.value = account.email
+    errorMessage.value = ""
+    successMessage.value = "登录成功"
   },
   onError: (error) => {
-    errorMessage.value = error.message;
-    successMessage.value = "";
+    errorMessage.value = error.message
+    successMessage.value = ""
   },
-});
+})
 </script>
 
 <template>

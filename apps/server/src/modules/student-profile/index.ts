@@ -103,5 +103,3 @@ export function studentProfileModule() {
       },
     )
 }
-
-export const studentProfileModuleInstance = studentProfileModule()

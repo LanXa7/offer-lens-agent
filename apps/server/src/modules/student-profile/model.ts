@@ -1,7 +1,7 @@
-import { type } from "arktype";
-import type { UnwrapSchema } from "elysia";
+import { type } from "arktype"
+import type { UnwrapSchema } from "elysia"
 
-const optionalText = "string | null";
+const optionalText = "string | null"
 
 export const StudentProfileModel = {
   updateProfile: type({
@@ -36,8 +36,8 @@ export const StudentProfileModel = {
     admissionSemester: optionalText,
     result: optionalText,
   }).partial(),
-};
+}
 
 export type StudentProfileModel = {
-  [K in keyof typeof StudentProfileModel]: UnwrapSchema<(typeof StudentProfileModel)[K]>;
-};
+  [K in keyof typeof StudentProfileModel]: UnwrapSchema<(typeof StudentProfileModel)[K]>
+}

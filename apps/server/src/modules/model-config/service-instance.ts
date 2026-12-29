@@ -1,1 +1,1 @@
-export { ModelConfigBusinessService as modelConfigService } from "./service";
+export { ModelConfigBusinessService as modelConfigService } from "./service"

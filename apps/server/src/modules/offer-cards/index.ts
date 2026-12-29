@@ -39,5 +39,3 @@ export function offerCardsModule() {
       }),
     )
 }
-
-export const offerCardsModuleInstance = offerCardsModule()

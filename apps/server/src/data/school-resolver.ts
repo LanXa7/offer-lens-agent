@@ -1,11 +1,11 @@
-import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { createHash } from "node:crypto"
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
+import { basename, join } from "node:path"
 
 export interface SchoolRecord {
-  standardName: string;
-  rankBand: string;
-  aliases: string[];
+  standardName: string
+  rankBand: string
+  aliases: string[]
 }
 
 export type SchoolMatchMethod =
@@ -14,23 +14,23 @@ export type SchoolMatchMethod =
   | "alias"
   | "fuzzy"
   | "ambiguous"
-  | "unmatched";
-export type SchoolReviewStatus = "matched" | "needs-review";
+  | "unmatched"
+export type SchoolReviewStatus = "matched" | "needs-review"
 
 export interface SchoolMapping {
-  rawName: string;
-  standardName: string | null;
-  rankBand: string | null;
-  matchMethod: SchoolMatchMethod;
-  confidence: number;
-  reviewStatus: SchoolReviewStatus;
-  candidates: Array<{ standardName: string; rankBand: string; confidence: number }>;
-  sourceCount?: number;
+  rawName: string
+  standardName: string | null
+  rankBand: string | null
+  matchMethod: SchoolMatchMethod
+  confidence: number
+  reviewStatus: SchoolReviewStatus
+  candidates: Array<{ standardName: string; rankBand: string; confidence: number }>
+  sourceCount?: number
 }
 
 export interface SchoolReviewQueueItem extends SchoolMapping {
-  reviewId: string;
-  reviewDecision: null;
+  reviewId: string
+  reviewDecision: null
 }
 
 const usAliases: Record<string, string[]> = {
@@ -80,7 +80,7 @@ const usAliases: Record<string, string[]> = {
   "Indiana University--Bloomington": ["IUB", "Indiana University"],
   "Purdue University--Main Campus": ["Purdue"],
   "Ohio State University": ["OSU", "The Ohio State University"],
-};
+}
 
 const chineseAliases: Record<string, string[]> = {
   清华大学: ["Tsinghua University", "THU", "清华"],
@@ -113,60 +113,60 @@ const chineseAliases: Record<string, string[]> = {
   华南理工大学: ["South China University of Technology", "SCUT"],
   北京师范大学: ["Beijing Normal University", "BNU"],
   中国人民大学: ["Renmin University of China", "RUC"],
-};
+}
 
 function normalize(value: string): string {
   return value
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
+    .replace(/[^\p{L}\p{N}]/gu, "")
 }
 
 function levenshtein(left: string, right: string): number {
-  const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  const previous = Array.from({ length: right.length + 1 }, (_, index) => index)
   for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
-    const current = [leftIndex];
+    const current = [leftIndex]
     for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
       current[rightIndex] = Math.min(
         current[rightIndex - 1]! + 1,
         previous[rightIndex]! + 1,
         previous[rightIndex - 1]! + Number(left[leftIndex - 1] !== right[rightIndex - 1]),
-      );
+      )
     }
-    for (let index = 0; index < current.length; index += 1) previous[index] = current[index]!;
+    for (let index = 0; index < current.length; index += 1) previous[index] = current[index]!
   }
-  return previous[right.length]!;
+  return previous[right.length]!
 }
 
 function similarity(left: string, right: string): number {
-  if (left === right) return 1;
-  if (left.length < 4 || right.length < 4) return 0;
-  return 1 - levenshtein(left, right) / Math.max(left.length, right.length);
+  if (left === right) return 1
+  if (left.length < 4 || right.length < 4) return 0
+  return 1 - levenshtein(left, right) / Math.max(left.length, right.length)
 }
 
 function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMapping[] {
-  const exact = new Map<string, SchoolRecord[]>();
-  const aliases = new Map<string, SchoolRecord[]>();
+  const exact = new Map<string, SchoolRecord[]>()
+  const aliases = new Map<string, SchoolRecord[]>()
   const add = (index: Map<string, SchoolRecord[]>, name: string, school: SchoolRecord) => {
-    const key = normalize(name);
-    if (key) index.set(key, [...(index.get(key) ?? []), school]);
-  };
+    const key = normalize(name)
+    if (key) index.set(key, [...(index.get(key) ?? []), school])
+  }
   for (const school of schools) {
-    add(exact, school.standardName, school);
-    for (const alias of school.aliases) add(aliases, alias, school);
+    add(exact, school.standardName, school)
+    for (const alias of school.aliases) add(aliases, alias, school)
   }
   return rawNames.map((rawName) => {
-    const key = normalize(rawName);
+    const key = normalize(rawName)
     const unique = (matches: SchoolRecord[]) => [
       ...new Map(matches.map((school) => [school.standardName, school])).values(),
-    ];
-    const exactMatches = unique(exact.get(key) ?? []);
-    const aliasMatches = unique(aliases.get(key) ?? []);
-    const candidateRecords = exactMatches.length ? exactMatches : aliasMatches;
+    ]
+    const exactMatches = unique(exact.get(key) ?? [])
+    const aliasMatches = unique(aliases.get(key) ?? [])
+    const candidateRecords = exactMatches.length ? exactMatches : aliasMatches
     if (candidateRecords.length === 1) {
-      const school = candidateRecords[0]!;
+      const school = candidateRecords[0]!
       const method: SchoolMatchMethod =
-        rawName === school.standardName ? "exact" : exactMatches.length ? "normalized" : "alias";
+        rawName === school.standardName ? "exact" : exactMatches.length ? "normalized" : "alias"
       return {
         rawName,
         standardName: school.standardName,
@@ -181,7 +181,7 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
             confidence: method === "exact" ? 1 : method === "normalized" ? 0.98 : 0.95,
           },
         ],
-      };
+      }
     }
     if (candidateRecords.length > 1) {
       return {
@@ -196,21 +196,21 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
           rankBand: school.rankBand,
           confidence: 0.5,
         })),
-      };
+      }
     }
     const compositeParts = rawName
       .split(/\s*(?:@|&|\||;|\/)\s*/)
       .map(normalize)
-      .filter((part) => part.length >= 3);
+      .filter((part) => part.length >= 3)
     const compositeMatches = unique(
       schools.filter((school) =>
         [school.standardName, ...school.aliases].some((name) =>
           compositeParts.includes(normalize(name)),
         ),
       ),
-    );
+    )
     if (compositeMatches.length === 1) {
-      const school = compositeMatches[0]!;
+      const school = compositeMatches[0]!
       return {
         rawName,
         standardName: null,
@@ -221,7 +221,7 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
         candidates: [
           { standardName: school.standardName, rankBand: school.rankBand, confidence: 0.88 },
         ],
-      };
+      }
     }
     if (compositeMatches.length > 1) {
       return {
@@ -236,7 +236,7 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
           rankBand: school.rankBand,
           confidence: 0.5,
         })),
-      };
+      }
     }
     const fuzzy = schools
       .map((school) => ({
@@ -251,9 +251,9 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
         (left, right) =>
           right.confidence - left.confidence ||
           left.school.standardName.localeCompare(right.school.standardName),
-      );
-    const top = fuzzy[0];
-    const second = fuzzy[1];
+      )
+    const top = fuzzy[0]
+    const second = fuzzy[1]
     if (top && second && top.confidence - second.confidence <= 0.08) {
       return {
         rawName,
@@ -267,7 +267,7 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
           rankBand: school.rankBand,
           confidence,
         })),
-      };
+      }
     }
     if (top && top.confidence >= 0.9) {
       return {
@@ -284,7 +284,7 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
             confidence: top.confidence,
           },
         ],
-      };
+      }
     }
     return {
       rawName,
@@ -298,31 +298,31 @@ function resolveNames(rawNames: string[], schools: SchoolRecord[]): SchoolMappin
         rankBand: school.rankBand,
         confidence,
       })),
-    };
-  });
+    }
+  })
 }
 
 export function resolveUnitedStatesSchools(
   rawNames: string[],
   schools: SchoolRecord[],
 ): SchoolMapping[] {
-  return resolveNames(rawNames, schools);
+  return resolveNames(rawNames, schools)
 }
 
 export function resolveChineseUndergraduateSchools(
   rawNames: string[],
   schools: SchoolRecord[],
 ): SchoolMapping[] {
-  return resolveNames(rawNames, schools);
+  return resolveNames(rawNames, schools)
 }
 
 export function createSchoolMappingReport(rows: SchoolMapping[], topLimit = 20) {
-  const countOf = (row: SchoolMapping) => row.sourceCount ?? 1;
-  const total = rows.reduce((count, row) => count + countOf(row), 0);
+  const countOf = (row: SchoolMapping) => row.sourceCount ?? 1
+  const total = rows.reduce((count, row) => count + countOf(row), 0)
   const matched = rows
     .filter((row) => row.reviewStatus === "matched")
-    .reduce((count, row) => count + countOf(row), 0);
-  const reviewRows = rows.filter((row) => row.reviewStatus === "needs-review");
+    .reduce((count, row) => count + countOf(row), 0)
+  const reviewRows = rows.filter((row) => row.reviewStatus === "needs-review")
   return {
     coverage: {
       total,
@@ -338,11 +338,11 @@ export function createSchoolMappingReport(rows: SchoolMapping[], topLimit = 20) 
           countOf(right) - countOf(left) || left.rawName.localeCompare(right.rawName),
       )
       .slice(0, topLimit),
-  };
+  }
 }
 
 function stableHash(value: string): number {
-  return Number.parseInt(createHash("sha256").update(value).digest("hex").slice(0, 8), 16);
+  return Number.parseInt(createHash("sha256").update(value).digest("hex").slice(0, 8), 16)
 }
 
 export function stratifySchoolReviewQueue<T extends SchoolMapping & { resolver?: string }>(
@@ -351,59 +351,59 @@ export function stratifySchoolReviewQueue<T extends SchoolMapping & { resolver?:
   seed = 17,
 ): SchoolReviewQueueItem[] {
   if (!Number.isInteger(size) || size < 0)
-    throw new Error("Review queue size must be a non-negative integer");
-  const strata = new Map<string, SchoolMapping[]>();
+    throw new Error("Review queue size must be a non-negative integer")
+  const strata = new Map<string, SchoolMapping[]>()
   for (const row of rows) {
-    const stratum = `${row.resolver ?? ""}:${row.reviewStatus}:${row.matchMethod}`;
-    strata.set(stratum, [...(strata.get(stratum) ?? []), row]);
+    const stratum = `${row.resolver ?? ""}:${row.reviewStatus}:${row.matchMethod}`
+    strata.set(stratum, [...(strata.get(stratum) ?? []), row])
   }
-  const ordered = [...strata.entries()].sort(([left], [right]) => left.localeCompare(right));
-  const selected: SchoolMapping[] = [];
-  let remaining = Math.min(size, rows.length);
+  const ordered = [...strata.entries()].sort(([left], [right]) => left.localeCompare(right))
+  const selected: SchoolMapping[] = []
+  let remaining = Math.min(size, rows.length)
   while (remaining > 0) {
-    let added = false;
+    let added = false
     for (const [stratum, members] of ordered) {
-      if (remaining === 0) break;
+      if (remaining === 0) break
       const candidates = members
         .filter((member) => !selected.includes(member))
         .sort(
           (left, right) =>
             stableHash(`${seed}:${stratum}:${left.rawName}`) -
             stableHash(`${seed}:${stratum}:${right.rawName}`),
-        );
-      const candidate = candidates[0];
+        )
+      const candidate = candidates[0]
       if (candidate) {
-        selected.push(candidate);
-        remaining -= 1;
-        added = true;
+        selected.push(candidate)
+        remaining -= 1
+        added = true
       }
     }
-    if (!added) break;
+    if (!added) break
   }
   return selected.map((row, index) => ({
     ...row,
     reviewId: `review-${String(index + 1).padStart(3, "0")}`,
     reviewDecision: null,
-  }));
+  }))
 }
 
 function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
-  let value = "";
-  let quoted = false;
+  const fields: string[] = []
+  let value = ""
+  let quoted = false
   for (let index = 0; index < line.length; index += 1) {
-    const character = line[index]!;
+    const character = line[index]!
     if (character === '"' && line[index + 1] === '"' && quoted) {
-      value += '"';
-      index += 1;
-    } else if (character === '"') quoted = !quoted;
+      value += '"'
+      index += 1
+    } else if (character === '"') quoted = !quoted
     else if (character === "," && !quoted) {
-      fields.push(value);
-      value = "";
-    } else value += character;
+      fields.push(value)
+      value = ""
+    } else value += character
   }
-  fields.push(value);
-  return fields;
+  fields.push(value)
+  return fields
 }
 
 export async function loadSchoolStandardNames(
@@ -413,72 +413,72 @@ export async function loadSchoolStandardNames(
   const [unitedStatesRanks, chineseRankCsv] = await Promise.all([
     readFile(unitedStatesRankPath, "utf8"),
     readFile(chineseRankPath, "utf8"),
-  ]);
-  const unitedStatesNames = Object.keys(JSON.parse(unitedStatesRanks) as Record<string, string>);
+  ])
+  const unitedStatesNames = Object.keys(JSON.parse(unitedStatesRanks) as Record<string, string>)
   const chineseRows = chineseRankCsv
     .replace(/^\uFEFF/, "")
     .trim()
     .split(/\r?\n/)
-    .map(parseCsvLine);
-  const headers = chineseRows.shift() ?? [];
-  const nameIndex = headers.indexOf("学校名称");
+    .map(parseCsvLine)
+  const headers = chineseRows.shift() ?? []
+  const nameIndex = headers.indexOf("学校名称")
   if (nameIndex < 0)
-    throw new Error("Chinese university ranking CSV is missing the school name column");
+    throw new Error("Chinese university ranking CSV is missing the school name column")
   return [
     ...new Set([
       ...unitedStatesNames,
       ...chineseRows.flatMap((row) => (row[nameIndex] ? [row[nameIndex]!] : [])),
     ]),
-  ];
+  ]
 }
 
 export async function prepareSchoolMappings(options: {
-  applicationPath: string;
-  unitedStatesRankPath: string;
-  chineseRankPath: string;
-  outputDirectory: string;
+  applicationPath: string
+  unitedStatesRankPath: string
+  chineseRankPath: string
+  outputDirectory: string
 }): Promise<{ unitedStatesCount: number; chineseCount: number }> {
   const [applicationBytes, usRankBytes, chinaBytes] = await Promise.all([
     readFile(options.applicationPath),
     readFile(options.unitedStatesRankPath),
     readFile(options.chineseRankPath),
-  ]);
+  ])
   const applications = JSON.parse(applicationBytes.toString("utf8")) as Array<
     Record<string, unknown>
-  >;
-  const usRank = JSON.parse(usRankBytes.toString("utf8")) as Record<string, string>;
+  >
+  const usRank = JSON.parse(usRankBytes.toString("utf8")) as Record<string, string>
   const usSchools: SchoolRecord[] = Object.entries(usRank).map(([standardName, rankBand]) => ({
     standardName,
     rankBand,
     aliases: usAliases[standardName] ?? [],
-  }));
+  }))
   const countNames = (field: string) => {
-    const counts = new Map<string, number>();
+    const counts = new Map<string, number>()
     for (const application of applications) {
-      const name = application[field];
+      const name = application[field]
       if (typeof name === "string" && name.trim() !== "")
-        counts.set(name, (counts.get(name) ?? 0) + 1);
+        counts.set(name, (counts.get(name) ?? 0) + 1)
     }
-    return [...counts.entries()].sort(([left], [right]) => left.localeCompare(right));
-  };
-  const usInputs = countNames("school_name");
+    return [...counts.entries()].sort(([left], [right]) => left.localeCompare(right))
+  }
+  const usInputs = countNames("school_name")
   const chineseRows = chinaBytes
     .toString("utf8")
     .replace(/^\uFEFF/, "")
     .trim()
     .split(/\r?\n/)
-    .map(parseCsvLine);
-  const headers = chineseRows.shift() ?? [];
-  const rankIndex = headers.indexOf("排名");
-  const nameIndex = headers.indexOf("学校名称");
-  const englishIndex = headers.indexOf("英文名称");
+    .map(parseCsvLine)
+  const headers = chineseRows.shift() ?? []
+  const rankIndex = headers.indexOf("排名")
+  const nameIndex = headers.indexOf("学校名称")
+  const englishIndex = headers.indexOf("英文名称")
   if (rankIndex < 0 || nameIndex < 0 || englishIndex < 0)
-    throw new Error("Chinese university ranking CSV is missing required columns");
+    throw new Error("Chinese university ranking CSV is missing required columns")
   const chineseSchools = chineseRows
     .filter((row) => row[nameIndex])
     .map((row) => {
-      const standardName = row[nameIndex]!;
-      const rank = Number(row[rankIndex]);
+      const standardName = row[nameIndex]!
+      const rank = Number(row[rankIndex])
       const rankBand =
         rank <= 10
           ? "Top 10"
@@ -490,7 +490,7 @@ export async function prepareSchoolMappings(options: {
                 ? "Top 101-200"
                 : rank <= 500
                   ? "Top 201-500"
-                  : "Top 501+";
+                  : "Top 501+"
       return {
         standardName,
         rankBand,
@@ -498,19 +498,19 @@ export async function prepareSchoolMappings(options: {
           ...(row[englishIndex] ? [row[englishIndex]!] : []),
           ...(chineseAliases[standardName] ?? []),
         ],
-      };
-    });
-  const chineseInputs = countNames("undergraduate_school_name");
+      }
+    })
+  const chineseInputs = countNames("undergraduate_school_name")
   const usMapping = resolveUnitedStatesSchools(
     usInputs.map(([name]) => name),
     usSchools,
-  ).map((row, index) => ({ ...row, sourceCount: usInputs[index]![1] }));
+  ).map((row, index) => ({ ...row, sourceCount: usInputs[index]![1] }))
   const chineseMapping = resolveChineseUndergraduateSchools(
     chineseInputs.map(([name]) => name),
     chineseSchools,
-  ).map((row, index) => ({ ...row, sourceCount: chineseInputs[index]![1] }));
-  const usReport = createSchoolMappingReport(usMapping);
-  const chineseReport = createSchoolMappingReport(chineseMapping);
+  ).map((row, index) => ({ ...row, sourceCount: chineseInputs[index]![1] }))
+  const usReport = createSchoolMappingReport(usMapping)
+  const chineseReport = createSchoolMappingReport(chineseMapping)
   const reviewQueue = stratifySchoolReviewQueue(
     [
       ...usMapping.map((row) => ({ ...row, resolver: "united-states" as const })),
@@ -518,7 +518,7 @@ export async function prepareSchoolMappings(options: {
     ],
     30,
     7,
-  );
+  )
   const sourceFiles = [
     options.applicationPath,
     options.unitedStatesRankPath,
@@ -528,7 +528,7 @@ export async function prepareSchoolMappings(options: {
     sha256: createHash("sha256")
       .update([applicationBytes, usRankBytes, chinaBytes][index]!)
       .digest("hex"),
-  }));
+  }))
   const output = {
     "school-mappings.json": { unitedStates: usMapping, chineseUndergraduate: chineseMapping },
     "school-mapping-report.json": { unitedStates: usReport, chineseUndergraduate: chineseReport },
@@ -550,7 +550,7 @@ export async function prepareSchoolMappings(options: {
       },
       items: reviewQueue,
     },
-  };
+  }
   const artifacts = Object.fromEntries(
     Object.entries(output).map(([name, data]) => [
       name,
@@ -560,27 +560,27 @@ export async function prepareSchoolMappings(options: {
           .digest("hex"),
       },
     ]),
-  );
-  const fingerprint = createHash("sha256").update(JSON.stringify(sourceFiles)).digest("hex");
+  )
+  const fingerprint = createHash("sha256").update(JSON.stringify(sourceFiles)).digest("hex")
   const manifest = {
     processingVersion: "school-resolver-1.0.0",
     sourceFiles,
     datasetVersion: fingerprint,
     artifacts,
-  };
-  await mkdir(options.outputDirectory, { recursive: true });
+  }
+  await mkdir(options.outputDirectory, { recursive: true })
   for (const [name, data] of Object.entries(output)) {
-    const temporaryPath = join(options.outputDirectory, `.${name}.tmp`);
+    const temporaryPath = join(options.outputDirectory, `.${name}.tmp`)
     await writeFile(temporaryPath, `${JSON.stringify(data, null, 2)}\n`, {
       encoding: "utf8",
       mode: 0o600,
-    });
-    await rename(temporaryPath, join(options.outputDirectory, name));
+    })
+    await rename(temporaryPath, join(options.outputDirectory, name))
   }
   await writeFile(
     join(options.outputDirectory, "school-mapping-manifest.json"),
     `${JSON.stringify(manifest, null, 2)}\n`,
     { encoding: "utf8", mode: 0o600 },
-  );
-  return { unitedStatesCount: usMapping.length, chineseCount: chineseMapping.length };
+  )
+  return { unitedStatesCount: usMapping.length, chineseCount: chineseMapping.length }
 }

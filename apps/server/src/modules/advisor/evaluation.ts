@@ -5,7 +5,7 @@ import {
   fauxText,
   fauxToolCall,
 } from "@earendil-works/pi-ai"
-import { runAdvisor, type AdvisorTrace } from "./runtime"
+import { runAdvisor } from "./runtime"
 import type { AdvisorToolDependencies } from "./tools"
 
 type EvaluationCase = {

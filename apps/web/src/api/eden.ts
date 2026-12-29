@@ -1,10 +1,10 @@
-import { treaty } from "@elysia/eden";
-import type { App } from "../../../server/src/app";
+import { treaty } from "@elysia/eden"
+import type { App } from "../../../server/src/app"
 
-let authToken: string | undefined;
+let authToken: string | undefined
 
 export function setAuthToken(token: string) {
-  authToken = token;
+  authToken = token
 }
 
 export const eden = treaty<App>(
@@ -13,12 +13,12 @@ export const eden = treaty<App>(
   {
     onRequest: (_path, options) => {
       if (!authToken) {
-        return;
+        return
       }
 
-      const headers = new Headers(options.headers);
-      headers.set("Authorization", `Bearer ${authToken}`);
-      return { ...options, headers };
+      const headers = new Headers(options.headers)
+      headers.set("Authorization", `Bearer ${authToken}`)
+      return { ...options, headers }
     },
   },
-);
+)

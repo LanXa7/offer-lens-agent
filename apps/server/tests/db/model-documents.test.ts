@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { readEntityDescriptions } from "../../src/db/model-documents";
+import { describe, expect, it } from "vitest"
+import { readEntityDescriptions } from "../../src/db/model-documents"
 
 describe("ts-grm model JSDoc", () => {
   it("extracts property descriptions and excludes JSDoc tags", () => {
@@ -11,12 +11,10 @@ describe("ts-grm model JSDoc", () => {
       " */",
       "id = prop.i64();",
       "});",
-    ].join("\n");
+    ].join("\n")
 
-    expect(readEntityDescriptions(source).get("Candidate")?.get("id")).toBe(
-      "Applicant identifier.",
-    );
-  });
+    expect(readEntityDescriptions(source).get("Candidate")?.get("id")).toBe("Applicant identifier.")
+  })
 
   it("requires a JSDoc description for every persisted property", () => {
     const source = [
@@ -24,10 +22,10 @@ describe("ts-grm model JSDoc", () => {
       "export const Candidate = model('Candidate', 'id', class {",
       "id = prop.i64();",
       "});",
-    ].join("\n");
+    ].join("\n")
 
     expect(() => readEntityDescriptions(source, "candidate.ts")).toThrow(
       "candidate.ts: Candidate.id must have a JSDoc description",
-    );
-  });
-});
+    )
+  })
+})

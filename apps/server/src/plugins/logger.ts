@@ -1,23 +1,23 @@
-import { Elysia, ElysiaStatus, StatusMap } from "elysia";
-import { logger } from "../middleware/logger";
+import { Elysia, ElysiaStatus, StatusMap } from "elysia"
+import { logger } from "../middleware/logger"
 
-const loggedMethods = new Set(["GET", "POST", "PUT", "DELETE", "PATCH"]);
+const loggedMethods = new Set(["GET", "POST", "PUT", "DELETE", "PATCH"])
 
 export function loggerPlugin() {
-  const startedAtByRequest = new WeakMap<Request, number>();
+  const startedAtByRequest = new WeakMap<Request, number>()
 
   return new Elysia({ name: "request-logger" })
     .onBeforeHandle("global", ({ request, route, path }) => {
       if (!loggedMethods.has(request.method)) {
-        return;
+        return
       }
 
-      startedAtByRequest.set(request, performance.now());
-      logger.info({ method: request.method, route: route || path }, "HTTP request");
+      startedAtByRequest.set(request, performance.now())
+      logger.info({ method: request.method, route: route || path }, "HTTP request")
     })
     .mapResponse("global", ({ request, route, path, responseValue, set }) => {
       if (!loggedMethods.has(request.method)) {
-        return;
+        return
       }
 
       const status =
@@ -25,8 +25,8 @@ export function loggerPlugin() {
           ? responseValue.status
           : typeof set.status === "string"
             ? StatusMap[set.status]
-            : (set.status ?? 200);
-      const startedAt = startedAtByRequest.get(request);
+            : (set.status ?? 200)
+      const startedAt = startedAtByRequest.get(request)
 
       logger.info(
         {
@@ -37,6 +37,6 @@ export function loggerPlugin() {
             startedAt === undefined ? undefined : Math.round(performance.now() - startedAt),
         },
         "HTTP response",
-      );
-    });
+      )
+    })
 }

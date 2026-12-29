@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { authModule } from "../../src/auth";
-import { normalizeEmail } from "../../src/auth/service";
+import { describe, expect, it } from "vitest"
+import { authModule } from "../../src/auth"
+import { normalizeEmail } from "../../src/auth/service"
 
 describe("email authentication models", () => {
   it("trims email whitespace, preserves local-part case, and lowercases the domain", () => {
-    expect(normalizeEmail("  Alice@EXAMPLE.COM  ")).toBe("Alice@example.com");
-    expect(normalizeEmail("alice@example.com")).toBe("alice@example.com");
-  });
+    expect(normalizeEmail("  Alice@EXAMPLE.COM  ")).toBe("Alice@example.com")
+    expect(normalizeEmail("alice@example.com")).toBe("alice@example.com")
+  })
 
   it("accepts only six-digit numeric verification codes", async () => {
     const response = await authModule().handle(
@@ -15,8 +15,8 @@ describe("email authentication models", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: "user@example.com", code: "12345" }),
       }),
-    );
+    )
 
-    expect(response.status).toBe(422);
-  });
-});
+    expect(response.status).toBe(422)
+  })
+})

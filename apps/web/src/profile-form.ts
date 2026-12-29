@@ -11,18 +11,18 @@ export const profileFields = [
   ["targetDegree", "计划申请学位"],
   ["targetMajor", "计划申请专业"],
   ["targetAdmissionYear", "计划入学年份"],
-] as const;
+] as const
 
-export type ProfileField = (typeof profileFields)[number][0];
-export type ProfileForm = Record<ProfileField, string>;
-export type ProfileUpdate = Record<ProfileField, string | null>;
+export type ProfileField = (typeof profileFields)[number][0]
+export type ProfileForm = Record<ProfileField, string>
+export type ProfileUpdate = Record<ProfileField, string | null>
 
 export function emptyProfileForm(): ProfileForm {
-  return Object.fromEntries(profileFields.map(([field]) => [field, ""])) as ProfileForm;
+  return Object.fromEntries(profileFields.map(([field]) => [field, ""])) as ProfileForm
 }
 
 export function toProfileUpdate(form: ProfileForm): ProfileUpdate {
   return Object.fromEntries(
     profileFields.map(([field]) => [field, form[field].trim() || null]),
-  ) as ProfileUpdate;
+  ) as ProfileUpdate
 }

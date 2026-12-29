@@ -1,34 +1,34 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
-import { useMutation } from "@tanstack/vue-query";
-import { eden } from "../api/eden";
+import { computed, onUnmounted, ref } from "vue"
+import { useMutation } from "@tanstack/vue-query"
+import { eden } from "../api/eden"
 import {
   isOversizedResponse,
   uncertaintyLabel,
   type AdvisorResponse,
   type ChatMessage,
-} from "../advisor-chat";
+} from "../advisor-chat"
 
-const messages = ref<ChatMessage[]>([]);
-const question = ref("");
-const activeQuestion = ref("");
-const controller = ref<AbortController>();
-const slow = ref(false);
-const requestError = ref("");
-let slowTimer: ReturnType<typeof setTimeout> | undefined;
+const messages = ref<ChatMessage[]>([])
+const question = ref("")
+const activeQuestion = ref("")
+const controller = ref<AbortController>()
+const slow = ref(false)
+const requestError = ref("")
+let slowTimer: ReturnType<typeof setTimeout> | undefined
 
 const askMutation = useMutation({
   mutationFn: async ({ text, signal }: { text: string; signal: AbortSignal }) => {
-    const response = await eden.advisor.ask.post({ question: text }, { fetch: { signal } });
+    const response = await eden.advisor.ask.post({ question: text }, { fetch: { signal } })
     if (response.error) {
-      const error = new Error("建议暂时无法生成，请稍后重试。");
-      if (response.status === 401) error.message = "请先登录后再使用 Agent。";
-      throw error;
+      const error = new Error("建议暂时无法生成，请稍后重试。")
+      if (response.status === 401) error.message = "请先登录后再使用 Agent。"
+      throw error
     }
-    return response.data as AdvisorResponse;
+    return response.data as AdvisorResponse
   },
   onSuccess: (response) => {
-    const oversized = isOversizedResponse(response);
+    const oversized = isOversizedResponse(response)
     messages.value.push({
       id: crypto.randomUUID(),
       role: "assistant",
@@ -36,48 +36,48 @@ const askMutation = useMutation({
       traces: oversized ? [] : response.traces,
       status: response.status,
       oversized,
-    });
-    requestError.value = "";
+    })
+    requestError.value = ""
   },
   onError: (error) => {
-    if (!controller.value?.signal.aborted) requestError.value = error.message;
+    if (!controller.value?.signal.aborted) requestError.value = error.message
   },
   onSettled: () => {
-    controller.value = undefined;
-    slow.value = false;
-    if (slowTimer) clearTimeout(slowTimer);
+    controller.value = undefined
+    slow.value = false
+    if (slowTimer) clearTimeout(slowTimer)
   },
-});
+})
 
-const isPending = computed(() => askMutation.isPending.value);
+const isPending = computed(() => askMutation.isPending.value)
 
 async function send(text: string, addUserMessage = true) {
-  const trimmed = text.trim();
-  if (!trimmed || isPending.value) return;
-  activeQuestion.value = trimmed;
-  requestError.value = "";
+  const trimmed = text.trim()
+  if (!trimmed || isPending.value) return
+  activeQuestion.value = trimmed
+  requestError.value = ""
   if (addUserMessage) {
-    messages.value.push({ id: crypto.randomUUID(), role: "user", text: trimmed });
+    messages.value.push({ id: crypto.randomUUID(), role: "user", text: trimmed })
   }
-  question.value = "";
-  const requestController = new AbortController();
-  controller.value = requestController;
+  question.value = ""
+  const requestController = new AbortController()
+  controller.value = requestController
   slowTimer = setTimeout(() => {
-    slow.value = true;
-  }, 12_000);
+    slow.value = true
+  }, 12_000)
   try {
-    await askMutation.mutateAsync({ text: trimmed, signal: requestController.signal });
+    await askMutation.mutateAsync({ text: trimmed, signal: requestController.signal })
   } catch {
     // The mutation exposes the error state in requestError.
   }
 }
 
 function stop() {
-  controller.value?.abort();
-  requestError.value = "请求已中断，未形成完整结论。可以重新发送问题。";
+  controller.value?.abort()
+  requestError.value = "请求已中断，未形成完整结论。可以重新发送问题。"
 }
 
-onUnmounted(stop);
+onUnmounted(stop)
 </script>
 
 <template>

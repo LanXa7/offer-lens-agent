@@ -45,21 +45,14 @@ describe("advisor read-only tools", () => {
     expect(textContent?.type === "text" ? JSON.parse(textContent.text) : null).toEqual({
       status: "available",
       profile: {
-        undergraduateSchool: "Example University",
         undergraduateGpa: "3.7/4.0",
         toeflTotal: "105",
         targetDegree: "MS",
         targetMajor: "Computer Science",
         targetAdmissionYear: "2027",
       },
-      missingFields: [
-        "undergraduateSchoolRank",
-        "undergraduateMajor",
-        "graduateSchool",
-        "graduateMajor",
-        "graduateGpa",
-        "greTotal",
-      ],
+      missingFields: ["undergraduateSchoolRank", "undergraduateMajor", "greTotal"],
+      omittedFields: ["undergraduateSchool", "graduateSchool", "graduateMajor", "graduateGpa"],
     })
     expect(JSON.stringify(result)).not.toContain("never expose this")
     expect(tools.every((tool) => tool.readOnly === true)).toBe(true)
