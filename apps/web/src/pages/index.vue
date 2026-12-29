@@ -2,6 +2,12 @@
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { eden, setAuthToken } from "../api/eden";
+import {
+  emptyProfileForm,
+  profileFields,
+  toProfileUpdate,
+  type ProfileForm,
+} from "../profile-form";
 
 const email = ref("");
 const code = ref("");
@@ -10,25 +16,7 @@ const accountEmail = ref<string>();
 const errorMessage = ref("");
 const successMessage = ref("");
 const queryClient = useQueryClient();
-const profileFields = [
-  ["undergraduateSchool", "本科院校"],
-  ["undergraduateSchoolRank", "本科院校层次"],
-  ["undergraduateMajor", "本科专业"],
-  ["undergraduateGpa", "本科 GPA / 成绩排名"],
-  ["graduateSchool", "研究生院校"],
-  ["graduateMajor", "研究生专业"],
-  ["graduateGpa", "研究生 GPA / 成绩排名"],
-  ["toeflTotal", "托福总分"],
-  ["greTotal", "GRE 总分"],
-  ["targetDegree", "计划申请学位"],
-  ["targetMajor", "计划申请专业"],
-  ["targetAdmissionYear", "计划入学年份"],
-] as const;
-type ProfileField = (typeof profileFields)[number][0];
-type ProfileForm = Record<ProfileField, string>;
-const profileForm = ref<ProfileForm>(
-  Object.fromEntries(profileFields.map(([field]) => [field, ""])) as ProfileForm,
-);
+const profileForm = ref<ProfileForm>(emptyProfileForm());
 const applicationForm = ref({
   schoolName: "",
   programName: "",
@@ -95,9 +83,7 @@ function logout() {
   queryClient.removeQueries({ queryKey: ["applications"] });
   setAuthToken("");
   accountEmail.value = undefined;
-  profileForm.value = Object.fromEntries(
-    profileFields.map(([field]) => [field, ""]),
-  ) as ProfileForm;
+  profileForm.value = emptyProfileForm();
 }
 
 function startEditing(application: ApplicationData) {
@@ -114,7 +100,7 @@ function startEditing(application: ApplicationData) {
 
 const updateProfile = useMutation({
   mutationFn: async () => {
-    const result = await eden["student-profile"].patch(profileForm.value);
+    const result = await eden["student-profile"].patch(toProfileUpdate(profileForm.value));
     if (result.error || (result.data && "success" in result.data && !result.data.success)) {
       throw new Error("保存失败，请检查填写内容");
     }
