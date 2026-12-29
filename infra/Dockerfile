@@ -4,6 +4,5 @@ WORKDIR /workspace
 
 COPY package.json bun.lock ./
 COPY apps ./apps
-COPY packages ./packages
 
 RUN bun install --frozen-lockfile
