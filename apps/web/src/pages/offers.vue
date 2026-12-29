@@ -175,10 +175,10 @@ function resetPage() {
             <div class="card-body">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <h2 v-if="offer.school" class="break-words text-xl font-bold">
+                  <h2 v-if="offer.school" class="wrap-break-word text-xl font-bold">
                     {{ offer.school }}
                   </h2>
-                  <p v-if="offer.program" class="mt-1 break-words text-sm text-base-content/70">
+                  <p v-if="offer.program" class="mt-1 wrap-break-word text-sm text-base-content/70">
                     {{ offer.program }}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ function resetPage() {
                 <span
                   v-for="[label, value] in visibleBackground(offer.background)"
                   :key="label"
-                  class="max-w-full rounded-lg bg-base-200 px-2 py-1 text-xs break-words"
+                  class="max-w-full rounded-lg bg-base-200 px-2 py-1 text-xs wrap-break-word"
                   >{{ label }}：{{ value }}</span
                 >
               </div>
@@ -249,8 +249,8 @@ function resetPage() {
           详情加载失败<button class="btn btn-sm" @click="detailQuery.refetch()">重试</button>
         </div>
         <template v-else-if="detailQuery.data.value"
-          ><h2 class="break-words text-2xl font-bold">{{ detailQuery.data.value.school }}</h2>
-          <p v-if="detailQuery.data.value.program" class="mt-2 break-words">
+          ><h2 class="wrap-break-word text-2xl font-bold">{{ detailQuery.data.value.school }}</h2>
+          <p v-if="detailQuery.data.value.program" class="mt-2 wrap-break-word">
             {{ detailQuery.data.value.program }}
           </p>
           <p class="mt-2 text-sm">
@@ -277,7 +277,7 @@ function resetPage() {
               :key="label"
               ><div class="min-w-0 rounded-lg bg-base-200 p-3">
                 <dt class="text-xs text-base-content/60">{{ label }}</dt>
-                <dd class="mt-1 break-words">{{ value }}</dd>
+                <dd class="mt-1 wrap-break-word">{{ value }}</dd>
               </div></template
             >
           </dl></template
