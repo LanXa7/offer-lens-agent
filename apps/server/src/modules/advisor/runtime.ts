@@ -14,7 +14,7 @@ export type AdvisorTrace = {
 export type AdvisorRunResult = {
   answer: string;
   traces: AdvisorTrace[];
-  status: "answered" | "out-of-scope" | "timed-out";
+  status: "answered" | "out-of-scope" | "timed-out" | "cancelled";
 };
 
 type AdvisorRuntimeOptions = {
@@ -24,6 +24,7 @@ type AdvisorRuntimeOptions = {
   streamFn: StreamFn;
   getApiKey?: (provider: string) => Promise<string | undefined> | string | undefined;
   timeoutMs?: number;
+  signal?: AbortSignal;
 };
 
 function inScope(question: string): boolean {
@@ -140,34 +141,45 @@ export async function runAdvisor(
 
   const timeoutMs = options.timeoutMs ?? 40_000;
   let timeout: ReturnType<typeof setTimeout> | undefined;
-  const timedOut = new Promise<true>((resolve) => {
+  let cancelListener: (() => void) | undefined;
+  const stopped = new Promise<"timed-out" | "cancelled">((resolve) => {
     timeout = setTimeout(() => {
       agent.abort();
-      resolve(true);
+      resolve("timed-out");
     }, timeoutMs);
+    cancelListener = () => {
+      agent.abort();
+      resolve("cancelled");
+    };
+    if (options.signal?.aborted) cancelListener();
+    else options.signal?.addEventListener("abort", cancelListener, { once: true });
   });
   try {
-    const didTimeOut = await Promise.race([
-      agent.prompt(cleanQuestion).then(() => false),
-      timedOut,
+    const stopReason = await Promise.race([
+      agent.prompt(cleanQuestion).then(() => undefined),
+      stopped,
     ]);
-    if (didTimeOut) {
+    if (stopReason) {
       return {
-        answer: "The request timed out. Retry with a narrower question.",
+        answer:
+          stopReason === "cancelled"
+            ? "The request was stopped. You can retry when ready."
+            : "The request timed out. Retry with a narrower question.",
         traces,
-        status: "timed-out",
+        status: stopReason,
       };
     }
     const last = agent.state.messages.at(-1);
     const aborted = last?.role === "assistant" && last.stopReason === "aborted";
     return {
       answer: aborted
-        ? "The request timed out. Retry with a narrower question."
+        ? "The request stopped before a final answer was available."
         : textFromLastMessage(agent),
       traces,
-      status: aborted ? "timed-out" : "answered",
+      status: aborted ? "cancelled" : "answered",
     };
   } finally {
     if (timeout) clearTimeout(timeout);
+    if (cancelListener) options.signal?.removeEventListener("abort", cancelListener);
   }
 }

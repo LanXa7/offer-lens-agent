@@ -40,6 +40,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/advisor': RouteRecordInfo<
+      '/advisor',
+      '/advisor',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/offers': RouteRecordInfo<
       '/offers',
       '/offers',
@@ -70,6 +77,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index.vue': {
       routes:
         | '/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/advisor.vue': {
+      routes:
+        | '/advisor'
       views:
         | never
       pathParamNames:

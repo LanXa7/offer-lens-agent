@@ -326,6 +326,32 @@ describe("advisor read-only tools", () => {
     expect(result.status).toBe("timed-out");
     expect(result.answer).toContain("Retry");
   });
+
+  it("returns an interrupted result when the request signal is aborted", async () => {
+    const faux = fauxProvider();
+    const models = createModels();
+    models.setProvider(faux.provider);
+    const controller = new AbortController();
+    controller.abort();
+    const result = await runAdvisor(
+      {
+        accountId: "account-17",
+        dependencies: {
+          profileRepository: { getProfile: mockFn() },
+          offerRepository: { list: mockFn() },
+          resolveSchool: mockFn(),
+          scoreRisk: mockFn(),
+        },
+        model: faux.getModel(),
+        streamFn: models.streamSimple.bind(models),
+        signal: controller.signal,
+      },
+      "Compare school admissions",
+    );
+
+    expect(result.status).toBe("cancelled");
+    expect(result.answer).toContain("stopped");
+  });
 });
 
 describe("advisor API account scope", () => {
@@ -360,6 +386,10 @@ describe("advisor API account scope", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(ask).toHaveBeenCalledWith("account-22", "Compare school admissions");
+    expect(ask).toHaveBeenCalledWith(
+      "account-22",
+      "Compare school admissions",
+      expect.any(AbortSignal),
+    );
   });
 });

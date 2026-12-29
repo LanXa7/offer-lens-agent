@@ -83,6 +83,7 @@ export function createAdvisorDependencies(): AdvisorToolDependencies {
 export async function askConfiguredAdvisor(
   accountId: string,
   question: string,
+  signal?: AbortSignal,
 ): Promise<AdvisorRunResult> {
   const config = await modelConfigService.getRuntimeConfig(accountId);
   if (!config) {
@@ -102,6 +103,7 @@ export async function askConfiguredAdvisor(
       model,
       streamFn: models.streamSimple.bind(models),
       getApiKey: async () => config.apiKey,
+      signal,
     },
     question,
   );
