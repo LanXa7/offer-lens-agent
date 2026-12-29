@@ -11,6 +11,7 @@ export type ModelConfigView = {
   maskedApiKey: string;
 } | null;
 export type StoredModelConfig = { model: string; encryptedApiKey: string };
+export type RuntimeModelConfig = { provider: typeof providerName; model: string; apiKey: string };
 export type ModelConfigRepository = {
   find(accountId: string): Promise<StoredModelConfig | undefined>;
   save(accountId: string, value: StoredModelConfig): Promise<void>;
@@ -80,6 +81,15 @@ export function createModelConfigService(
       if (!record) return null;
       const apiKey = decryptApiKey(record.encryptedApiKey, requireKey());
       return { provider: providerName, model: record.model, maskedApiKey: maskedKey(apiKey) };
+    },
+    async getRuntimeConfig(accountId: string): Promise<RuntimeModelConfig | null> {
+      const record = await repository.find(accountId);
+      if (!record) return null;
+      return {
+        provider: providerName,
+        model: record.model,
+        apiKey: decryptApiKey(record.encryptedApiKey, requireKey()),
+      };
     },
     async replace(accountId: string, input: ModelConfigInput): Promise<ModelConfigView> {
       if (input.provider !== providerName) {
