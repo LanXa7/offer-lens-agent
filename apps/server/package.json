@@ -13,6 +13,8 @@
     "data:prepare": "bun src/data/cli.ts prepare",
     "data:resolve-schools": "bun src/data/cli.ts resolve-schools",
     "data:import": "bun src/data/cli.ts import",
+    "model:train": "python3 modeling/train.py",
+    "model:serve": "python3 modeling/service.py",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
