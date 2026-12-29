@@ -35,7 +35,7 @@ describe("prepareHistoricalApplications", () => {
     expect(await readFile(join(outputDirectory, "manifest.json"), "utf8")).toBe(firstManifest);
     expect(firstDataset).not.toContain("private note");
     expect(firstManifest).toContain("source.json");
-    expect(firstManifest).toContain("additional_background_info");
+    expect(first.audit.fields.map((field) => field.name)).toContain("additional_background_info");
     expect(first.audit.fields).toHaveLength(5);
   });
 });
