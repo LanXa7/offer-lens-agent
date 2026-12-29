@@ -65,6 +65,15 @@ describe("model provider configuration", () => {
     expect(JSON.stringify(await service.get("account-a"))).not.toContain(
       "deepseek-key-account-a-123",
     );
+    expect(await service.getRuntimeConfig("account-a")).toEqual({
+      provider: "deepseek",
+      model: "deepseek-chat",
+      apiKey: "deepseek-key-account-a-123",
+    });
+    expect(await service.getRuntimeConfig("account-b")).toMatchObject({
+      model: "deepseek-reasoner",
+      apiKey: "deepseek-key-account-b-456",
+    });
   });
 
   it("tests the saved provider connection without exposing its key", async () => {

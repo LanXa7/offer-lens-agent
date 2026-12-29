@@ -8,6 +8,7 @@ import { studentProfileModuleInstance } from "./modules/student-profile";
 import { modelConfigModule } from "./modules/model-config";
 import { admissionRiskModule } from "./modules/admission-risk";
 import { offerCardsModuleInstance } from "./modules/offer-cards";
+import { advisorModuleInstance } from "./modules/advisor";
 
 export const app = new Elysia()
   .use(
@@ -23,6 +24,7 @@ export const app = new Elysia()
   .use(studentProfileModuleInstance)
   .use(modelConfigModule())
   .use(admissionRiskModule())
-  .use(offerCardsModuleInstance);
+  .use(offerCardsModuleInstance)
+  .use(advisorModuleInstance);
 
 export type App = typeof app;
