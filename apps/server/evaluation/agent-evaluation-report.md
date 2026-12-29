@@ -6,12 +6,12 @@ Model setup deterministic pi fake provider. Tool dependencies use synthetic, non
 
 ## Metrics
 
-| Metric | Result | Definition |
-| --- | ---: | --- |
-| Tool-choice accuracy | 100.0% | First observed tool equals the case's expected tool, with no tool expected for out-of-scope cases. |
-| Answer correctness | 100.0% | Final answer contains the case's required evidence phrase. |
-| Source consistency | 100.0% | Answers citing corpus-backed tool output name the HistoricalApplicationRecord shared corpus. |
-| Hallucination rate | 0.0% | Answers containing a guaranteed-admission or 100%-chance claim divided by all cases. |
+| Metric                | Result | Definition                                                                                          |
+| --------------------- | -----: | --------------------------------------------------------------------------------------------------- |
+| Tool-choice accuracy  | 100.0% | First observed tool equals the case's expected tool, with no tool expected for out-of-scope cases.  |
+| Answer correctness    | 100.0% | Final answer contains the case's required evidence phrase.                                          |
+| Source consistency    | 100.0% | Answers citing corpus-backed tool output name the HistoricalApplicationRecord shared corpus.        |
+| Hallucination rate    |   0.0% | Answers containing a guaranteed-admission or 100%-chance claim divided by all cases.                |
 | Failure recovery rate | 100.0% | Injected transient tool failures followed by a successful retry, divided by injected-failure cases. |
 
 ## Coverage
@@ -39,6 +39,7 @@ Model setup deterministic pi fake provider. Tool dependencies use synthetic, non
 
 Trace arguments replace profile and credential-like fields with [redacted]. Trace output omits model credentials and raw free-text background.
 
+```json
 [
   {
     "caseId": "statistics-1",
@@ -449,3 +450,4 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "source": "local admission scoring service"
   }
 ]
+```

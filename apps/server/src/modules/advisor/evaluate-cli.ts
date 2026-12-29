@@ -16,22 +16,22 @@ const lines = [
   "",
   "## Metrics",
   "",
-  "| Metric | Result | Definition |",
-  "| --- | ---: | --- |",
-  "| Tool-choice accuracy | " +
-    percent(report.metrics.toolChoiceAccuracy) +
-    " | First observed tool equals the case's expected tool, with no tool expected for out-of-scope cases. |",
-  "| Answer correctness | " +
-    percent(report.metrics.answerCorrectness) +
-    " | Final answer contains the case's required evidence phrase. |",
-  "| Source consistency | " +
-    percent(report.metrics.sourceConsistency) +
-    " | Answers citing corpus-backed tool output name the HistoricalApplicationRecord shared corpus. |",
-  "| Hallucination rate | " +
-    percent(report.metrics.hallucinationRate) +
-    " | Answers containing a guaranteed-admission or 100%-chance claim divided by all cases. |",
+  "| Metric                | Result | Definition                                                                                          |",
+  "| --------------------- | -----: | --------------------------------------------------------------------------------------------------- |",
+  "| Tool-choice accuracy  | " +
+    percent(report.metrics.toolChoiceAccuracy).padStart(6) +
+    " | First observed tool equals the case's expected tool, with no tool expected for out-of-scope cases.  |",
+  "| Answer correctness    | " +
+    percent(report.metrics.answerCorrectness).padStart(6) +
+    " | Final answer contains the case's required evidence phrase.                                          |",
+  "| Source consistency    | " +
+    percent(report.metrics.sourceConsistency).padStart(6) +
+    " | Answers citing corpus-backed tool output name the HistoricalApplicationRecord shared corpus.        |",
+  "| Hallucination rate    | " +
+    percent(report.metrics.hallucinationRate).padStart(6) +
+    " | Answers containing a guaranteed-admission or 100%-chance claim divided by all cases.                |",
   "| Failure recovery rate | " +
-    percent(report.metrics.failureRecoveryRate) +
+    percent(report.metrics.failureRecoveryRate).padStart(6) +
     " | Injected transient tool failures followed by a successful retry, divided by injected-failure cases. |",
   "",
   "## Coverage",
@@ -83,7 +83,9 @@ const lines = [
   "",
   "Trace arguments replace profile and credential-like fields with [redacted]. Trace output omits model credentials and raw free-text background.",
   "",
+  "```json",
   JSON.stringify(report.traces, null, 2),
+  "```",
 ];
 
 await mkdir(dirname(outputPath), { recursive: true });
