@@ -19,7 +19,11 @@ if (command !== "prepare" && command !== "import") {
 } else {
   try {
     if (command === "prepare") {
-      const result = await prepareHistoricalApplications({ sourcePath, additionalSourcePaths, outputDirectory });
+      const result = await prepareHistoricalApplications({
+        sourcePath,
+        additionalSourcePaths,
+        outputDirectory,
+      });
       console.log(`Prepared ${result.recordCount} HistoricalApplicationRecord rows`);
       console.log(`Dataset version ${result.datasetVersion}`);
       console.log(`Audit fields ${result.audit.fieldCount}`);
@@ -30,20 +34,30 @@ if (command !== "prepare" && command !== "import") {
       }
     } else {
       const connectionString = process.env.DATABASE_URL;
-      if (!connectionString) throw new Error("DATABASE_URL must be set before importing historical applications");
+      if (!connectionString)
+        throw new Error("DATABASE_URL must be set before importing historical applications");
       const { Pool } = await import("pg");
-      const manifest = JSON.parse(await readFile(resolve(outputDirectory, "manifest.json"), "utf8")) as {
+      const manifest = JSON.parse(
+        await readFile(resolve(outputDirectory, "manifest.json"), "utf8"),
+      ) as {
         datasetVersion: string;
         recordCount: number;
         artifacts: { "historical-applications.jsonl": { sha256: string } };
       };
-      const dataset = await readFile(resolve(outputDirectory, "historical-applications.jsonl"), "utf8");
+      const dataset = await readFile(
+        resolve(outputDirectory, "historical-applications.jsonl"),
+        "utf8",
+      );
       const datasetHash = createHash("sha256").update(dataset).digest("hex");
       if (datasetHash !== manifest.artifacts["historical-applications.jsonl"].sha256) {
         throw new Error("Prepared dataset hash does not match manifest");
       }
-      const records = dataset.trimEnd().split("\n").map((line) => JSON.parse(line));
-      if (records.length !== manifest.recordCount) throw new Error("Prepared dataset record count does not match manifest");
+      const records = dataset
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      if (records.length !== manifest.recordCount)
+        throw new Error("Prepared dataset record count does not match manifest");
       const pool = new Pool({ connectionString });
       try {
         const result = await importHistoricalApplications(pool, manifest.datasetVersion, records);

@@ -29,19 +29,26 @@ export async function importHistoricalApplications(
   datasetVersion: string,
   records: ImportRecord[],
 ): Promise<{ datasetVersion: string; recordCount: number }> {
-  if (!datasetVersion || records.length === 0) throw new Error("A dataset version and at least one record are required");
+  if (!datasetVersion || records.length === 0)
+    throw new Error("A dataset version and at least one record are required");
   const client = await pool.connect();
   const columns = fields.map((field) => field.toUpperCase()).join(", ");
   const placeholders = fields.map((_, index) => `$${index + 1}`).join(", ");
-  const updates = fields.slice(1).map((field) => `${field.toUpperCase()} = excluded.${field.toUpperCase()}`).join(", ");
+  const updates = fields
+    .slice(1)
+    .map((field) => `${field.toUpperCase()} = excluded.${field.toUpperCase()}`)
+    .join(", ");
   try {
     await client.query("begin");
     for (const record of records) {
       const values = fields.map((field) => {
         const value = record[field];
-        return field === "id" && value !== undefined && value !== null ? Number(value) : value ?? null;
+        return field === "id" && value !== undefined && value !== null
+          ? Number(value)
+          : (value ?? null);
       });
-      if (!Number.isSafeInteger(Number(values[0])) || Number(values[0]) <= 0) throw new Error(`Invalid historical application id ${String(record.id)}`);
+      if (!Number.isSafeInteger(Number(values[0])) || Number(values[0]) <= 0)
+        throw new Error(`Invalid historical application id ${String(record.id)}`);
       await client.query(
         `insert into HISTORICAL_APPLICATION_RECORD (${columns}) values (${placeholders}) on conflict (ID) do update set ${updates}`,
         values,
