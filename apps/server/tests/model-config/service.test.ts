@@ -10,11 +10,15 @@ const key = Buffer.alloc(32, 7).toString("base64");
 function setup() {
   const records = new Map<string, { model: string; encryptedApiKey: string }>();
   const repository = {
-    find: vi.fn(async (accountId: string) => records.get(accountId)),
-    save: vi.fn(async (accountId: string, value: { model: string; encryptedApiKey: string }) => {
+    find: vi.fn<
+      (accountId: string) => Promise<{ model: string; encryptedApiKey: string } | undefined>
+    >(async (accountId: string) => records.get(accountId)),
+    save: vi.fn<
+      (accountId: string, value: { model: string; encryptedApiKey: string }) => Promise<void>
+    >(async (accountId: string, value: { model: string; encryptedApiKey: string }) => {
       records.set(accountId, value);
     }),
-    remove: vi.fn(async (accountId: string) => {
+    remove: vi.fn<(accountId: string) => Promise<void>>(async (accountId: string) => {
       records.delete(accountId);
     }),
   };
@@ -128,13 +132,15 @@ describe("model provider configuration", () => {
     const { service } = setup();
     await expect(
       service.replace("account-a", { provider: "other", model: "m", apiKey: "secret" }),
-    ).rejects.toThrow();
+    ).rejects.toThrow("目前仅支持 DeepSeek 服务商");
     await expect(
       service.replace("account-a", { provider: "deepseek", model: "", apiKey: "secret" }),
-    ).rejects.toThrow();
+    ).rejects.toThrow("模型名称只能包含字母、数字、点、下划线和连字符");
     await expect(
       service.replace("account-a", { provider: "deepseek", model: "m", apiKey: "short" }),
-    ).rejects.toThrow();
-    expect(() => encryptApiKey("secret", "bad-key")).toThrow();
+    ).rejects.toThrow("API Key 格式无效");
+    expect(() => encryptApiKey("secret", "bad-key")).toThrow(
+      "模型配置加密未正确设置，请联系管理员",
+    );
   });
 });
