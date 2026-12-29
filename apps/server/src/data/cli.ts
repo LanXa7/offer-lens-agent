@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { importHistoricalApplications } from "./importer";
 import { prepareHistoricalApplications } from "./pipeline";
+import { prepareSchoolMappings } from "./school-resolver";
 
 const command = process.argv[2];
 const repositoryRoot = resolve(import.meta.dir, "../../../..");
@@ -13,8 +14,8 @@ const additionalSourcePaths = [
 ];
 const outputDirectory = resolve(repositoryRoot, "data/derived");
 
-if (command !== "prepare" && command !== "import") {
-  console.error("Usage: bun run --cwd apps/server data:prepare|data:import");
+if (command !== "prepare" && command !== "import" && command !== "resolve-schools") {
+  console.error("Usage: bun run --cwd apps/server data:prepare|data:import|data:resolve-schools");
   process.exitCode = 2;
 } else {
   try {
@@ -32,6 +33,18 @@ if (command !== "prepare" && command !== "import") {
         console.error(`Validation failures: ${failures.map((failure) => failure.name).join(", ")}`);
         process.exitCode = 1;
       }
+    } else if (command === "resolve-schools") {
+      const result = await prepareSchoolMappings({
+        applicationPath: sourcePath,
+        unitedStatesRankPath: additionalSourcePaths[0]!,
+        chineseRankPath: additionalSourcePaths[1]!,
+        outputDirectory,
+      });
+      console.log(`Resolved ${result.unitedStatesCount} United States school names`);
+      console.log(`Resolved ${result.chineseCount} Chinese undergraduate school names`);
+      console.log(
+        "Wrote mapping, coverage, manifest, and stratified manual review queue under data/derived",
+      );
     } else {
       const connectionString = process.env.DATABASE_URL;
       if (!connectionString)

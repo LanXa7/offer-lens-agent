@@ -1,0 +1,464 @@
+{
+  "unitedStates": {
+    "coverage": {
+      "total": 9156,
+      "matched": 6101,
+      "needsReview": 3055,
+      "rate": 0.6663390126692879,
+      "uniqueNames": 1369
+    },
+    "topUnmatchedOrAmbiguous": [
+      {
+        "rawName": "UCI",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 161
+      },
+      {
+        "rawName": "NYU.TANDON",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 153
+      },
+      {
+        "rawName": "UCLA",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 141
+      },
+      {
+        "rawName": "NCSU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 57
+      },
+      {
+        "rawName": "UFL",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 57
+      },
+      {
+        "rawName": "UTD",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 47
+      },
+      {
+        "rawName": "UMD",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 46
+      },
+      {
+        "rawName": "AUSTIN",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 45
+      },
+      {
+        "rawName": "UMN",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 41
+      },
+      {
+        "rawName": "CORNELL.TECH",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0.6363636363636364,
+        "reviewStatus": "needs-review",
+        "candidates": [
+          {
+            "standardName": "Cornell University",
+            "rankBand": "Top 11-20",
+            "confidence": 0.6363636363636364
+          }
+        ],
+        "sourceCount": 39
+      },
+      {
+        "rawName": "ROCHESTER",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "ambiguous",
+        "confidence": 0.5833333333333333,
+        "reviewStatus": "needs-review",
+        "candidates": [
+          {
+            "standardName": "Northeastern University",
+            "rankBand": "Top 51-100",
+            "confidence": 0.5833333333333333
+          },
+          {
+            "standardName": "Northwestern University",
+            "rankBand": "Top 10",
+            "confidence": 0.5833333333333333
+          }
+        ],
+        "sourceCount": 38
+      },
+      {
+        "rawName": "YALE",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 33
+      },
+      {
+        "rawName": "NYU Tandon",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 32
+      },
+      {
+        "rawName": "UNC",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 32
+      },
+      {
+        "rawName": "NWU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 30
+      },
+      {
+        "rawName": "RUTGERS",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 30
+      },
+      {
+        "rawName": "WPI",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 29
+      },
+      {
+        "rawName": "TUFTS",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 28
+      },
+      {
+        "rawName": "PITT",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 27
+      },
+      {
+        "rawName": "Rutgers",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 27
+      }
+    ]
+  },
+  "chineseUndergraduate": {
+    "coverage": {
+      "total": 2191,
+      "matched": 1320,
+      "needsReview": 871,
+      "rate": 0.6024646280237335,
+      "uniqueNames": 645
+    },
+    "topUnmatchedOrAmbiguous": [
+      {
+        "rawName": "UCSD",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 27
+      },
+      {
+        "rawName": "UIUC",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 15
+      },
+      {
+        "rawName": "CUHK",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 12
+      },
+      {
+        "rawName": "复旦",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 11
+      },
+      {
+        "rawName": "NTU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 9
+      },
+      {
+        "rawName": "UCLA",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 9
+      },
+      {
+        "rawName": "同济",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 9
+      },
+      {
+        "rawName": "浙大",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 9
+      },
+      {
+        "rawName": "BJTU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "ambiguous",
+        "confidence": 0.75,
+        "reviewStatus": "needs-review",
+        "candidates": [
+          {
+            "standardName": "上海交通大学",
+            "rankBand": "Top 10",
+            "confidence": 0.75
+          },
+          {
+            "standardName": "西安交通大学",
+            "rankBand": "Top 10",
+            "confidence": 0.75
+          }
+        ],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "NEU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "UCD",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "上交",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "人大",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "南大",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "西交利物浦",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0.7142857142857143,
+        "reviewStatus": "needs-review",
+        "candidates": [
+          {
+            "standardName": "西交利物浦大学",
+            "rankBand": "Top 501+",
+            "confidence": 0.7142857142857143
+          }
+        ],
+        "sourceCount": 8
+      },
+      {
+        "rawName": "BJUT",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 7
+      },
+      {
+        "rawName": "NUAA",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0.75,
+        "reviewStatus": "needs-review",
+        "candidates": [
+          {
+            "standardName": "北京航空航天大学",
+            "rankBand": "Top 11-50",
+            "confidence": 0.75
+          }
+        ],
+        "sourceCount": 7
+      },
+      {
+        "rawName": "SHU",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 7
+      },
+      {
+        "rawName": "UCSB",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 7
+      },
+      {
+        "rawName": "USC",
+        "standardName": null,
+        "rankBand": null,
+        "matchMethod": "unmatched",
+        "confidence": 0,
+        "reviewStatus": "needs-review",
+        "candidates": [],
+        "sourceCount": 7
+      }
+    ]
+  }
+}
