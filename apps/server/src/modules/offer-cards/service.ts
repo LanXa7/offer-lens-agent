@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises"
-import { dto, dsl } from "@ts-grm/core"
+import { dto, dsl, type TypeOf } from "@ts-grm/core"
 import { sql } from "../../db"
 import { HistoricalApplicationRecord } from "../../model/historical-application-record"
 
@@ -51,27 +51,6 @@ export type OfferCardsResult = {
   pageSize: number
   coverage: { admissionYears: string[]; resultCounts: Record<string, number> }
 }
-type HistoricalRow = {
-  id: string
-  applicationResult: string | null
-  admissionYear: string | null
-  admissionSemester: string | null
-  degree: string | null
-  major: string | null
-  schoolName: string | null
-  undergraduateSchoolRank: string | null
-  undergraduateSchoolName: string | null
-  undergraduateMajor: string | null
-  undergraduateGpaRank: string | null
-  graduateSchoolName: string | null
-  graduateMajor: string | null
-  graduateGpaRank: string | null
-  graduateSchoolRank: string | null
-  specificProgramName: string | null
-  tIndividualTotal: string | null
-  gIndividualTotal: string | null
-}
-
 type Mapping = {
   rawName: string
   standardName: string | null
@@ -125,7 +104,7 @@ function createOfferQuery(search: OfferSearch) {
   })
 }
 
-function card(row: HistoricalRow, mappings: Map<string, Mapping>): OfferCard {
+function card(row: TypeOf<typeof historicalCardView>, mappings: Map<string, Mapping>): OfferCard {
   const mapping = mappings.get(row.schoolName ?? "")
   return {
     id: String(row.id),
@@ -185,13 +164,13 @@ export class OfferCardsBusinessService {
     const mappings = await loadMappings()
     const resultCounts: Record<string, number> = {}
     const admissionYears = new Set<string>()
-    for (const row of rows as HistoricalRow[]) {
+    for (const row of rows) {
       if (row.admissionYear) admissionYears.add(row.admissionYear)
       if (row.applicationResult)
         resultCounts[row.applicationResult] = (resultCounts[row.applicationResult] ?? 0) + 1
     }
     return {
-      items: (page.rows as HistoricalRow[]).map((row) => card(row, mappings)),
+      items: page.rows.map((row) => card(row, mappings)),
       total: page.totalRowCount,
       pageIndex,
       pageSize,
@@ -200,12 +179,12 @@ export class OfferCardsBusinessService {
   }
 
   static async detail(id: string): Promise<OfferCard | null> {
-    const row = (await sql
+    const row = await sql
       .createQuery(HistoricalApplicationRecord, (q, record) => {
         q.where(record.id.eq(id))
         return q.select(record.fetch(historicalCardView))
       })
-      .fetchOptional()) as HistoricalRow | null
+      .fetchOptional()
     if (!row) return null
     return card(row, await loadMappings())
   }
