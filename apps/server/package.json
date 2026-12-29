@@ -10,6 +10,8 @@
     "db:migrate:apply": "bun --env-file=../../.env.dev src/db/migrate.ts apply",
     "db:migrate:status": "bun --env-file=../../.env.dev src/db/migrate.ts status",
     "db:schema:print": "bun --env-file=../../.env.dev src/db/migrate.ts print",
+    "data:prepare": "bun src/data/cli.ts prepare",
+    "data:import": "bun src/data/cli.ts import",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
