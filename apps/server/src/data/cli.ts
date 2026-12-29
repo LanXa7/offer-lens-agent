@@ -1,9 +1,10 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { importHistoricalApplications } from "./importer";
 import { prepareHistoricalApplications } from "./pipeline";
-import { prepareSchoolMappings } from "./school-resolver";
+import { loadSchoolStandardNames, prepareSchoolMappings } from "./school-resolver";
+import { createReviewCsvIfMissing, validateSchoolReviewCsv } from "./school-review";
 
 const command = process.argv[2];
 const repositoryRoot = resolve(import.meta.dir, "../../../..");
@@ -14,8 +15,15 @@ const additionalSourcePaths = [
 ];
 const outputDirectory = resolve(repositoryRoot, "data/derived");
 
-if (command !== "prepare" && command !== "import" && command !== "resolve-schools") {
-  console.error("Usage: bun run --cwd apps/server data:prepare|data:import|data:resolve-schools");
+if (
+  command !== "prepare" &&
+  command !== "import" &&
+  command !== "resolve-schools" &&
+  command !== "validate-school-reviews"
+) {
+  console.error(
+    "Usage: bun run --cwd apps/server data:prepare|data:import|data:resolve-schools|data:validate-school-reviews",
+  );
   process.exitCode = 2;
 } else {
   try {
@@ -45,6 +53,30 @@ if (command !== "prepare" && command !== "import" && command !== "resolve-school
       console.log(
         "Wrote mapping, coverage, manifest, and stratified manual review queue under data/derived",
       );
+      const csvPath = await createReviewCsvIfMissing(
+        resolve(outputDirectory, "school-review-queue.json"),
+      );
+      console.log(`Editable review decisions ${csvPath}`);
+    } else if (command === "validate-school-reviews") {
+      const queuePath = resolve(outputDirectory, "school-review-queue.json");
+      const csvPath = await createReviewCsvIfMissing(queuePath);
+      const [queueJson, csv, knownStandardNames] = await Promise.all([
+        readFile(queuePath, "utf8"),
+        readFile(csvPath, "utf8"),
+        loadSchoolStandardNames(additionalSourcePaths[0]!, additionalSourcePaths[1]!),
+      ]);
+      const queue = JSON.parse(queueJson);
+      const report = validateSchoolReviewCsv(queue, csv, knownStandardNames);
+      await writeFile(
+        resolve(outputDirectory, "school-review-validation-report.json"),
+        `${JSON.stringify(report, null, 2)}\n`,
+        { encoding: "utf8", mode: 0o600 },
+      );
+      console.log(
+        `Verified ${report.verifiedCount}/${report.requiredHumanReviews} required school reviews`,
+      );
+      console.log(`Pending ${report.pendingCount}; invalid entries ${report.invalidCount}`);
+      if (report.invalidCount > 0) process.exitCode = 1;
     } else {
       const connectionString = process.env.DATABASE_URL;
       if (!connectionString)

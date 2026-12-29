@@ -4,10 +4,23 @@
   "decisionFormat": {
     "fields": [
       "reviewId",
-      "reviewDecision",
-      "reviewedBy",
-      "reviewedAt",
-      "notes"
+      "decision",
+      "correctedStandardName",
+      "notes",
+      "reviewer",
+      "reviewedAt"
+    ],
+    "allowedValues": [
+      "correct",
+      "incorrect",
+      "ambiguous"
+    ],
+    "incorrectDecisionRequires": [
+      "correctedStandardName"
+    ],
+    "completedDecisionRequires": [
+      "reviewer",
+      "reviewedAt"
     ]
   },
   "items": [

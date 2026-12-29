@@ -12,6 +12,7 @@
     "db:schema:print": "bun --env-file=../../.env.dev src/db/migrate.ts print",
     "data:prepare": "bun src/data/cli.ts prepare",
     "data:resolve-schools": "bun src/data/cli.ts resolve-schools",
+    "data:validate-school-reviews": "bun src/data/cli.ts validate-school-reviews",
     "data:import": "bun src/data/cli.ts import",
     "model:train": "python3 modeling/train.py",
     "model:serve": "python3 modeling/service.py",
