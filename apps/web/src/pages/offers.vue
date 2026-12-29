@@ -2,15 +2,6 @@
 import { computed, ref } from "vue"
 import { useQuery } from "@tanstack/vue-query"
 import { eden } from "../api/eden"
-import type { OfferCard } from "../../../server/src/modules/offer-cards/service"
-
-type OfferSearchResponse = {
-  items: OfferCard[]
-  total: number
-  pageIndex: number
-  pageSize: number
-  coverage: { admissionYears: string[]; resultCounts: Record<string, number> }
-}
 
 const search = ref("")
 const school = ref("")
@@ -31,15 +22,17 @@ const filters = computed(() => ({
   major: major.value || null,
   admissionYear: admissionYear.value || null,
   result: result.value || null,
-  pageIndex: String(pageIndex.value),
-  pageSize: String(pageSize),
+  pageIndex: pageIndex.value,
+  pageSize,
 }))
 const offersQuery = useQuery({
   queryKey: ["offers", filters],
   queryFn: async () => {
-    const response = await eden.offers.get({ query: filters.value })
-    if (response.error) throw response.error
-    return response.data as unknown as OfferSearchResponse
+    const response = await eden.offers.post(filters.value)
+    if (response.error || !response.data || !("items" in response.data)) {
+      throw response.error ?? new Error("Offer list request failed")
+    }
+    return response.data
   },
 })
 const detailQuery = useQuery({
@@ -47,8 +40,10 @@ const detailQuery = useQuery({
   enabled: computed(() => Boolean(selectedId.value)),
   queryFn: async () => {
     const response = await eden.offers({ offerId: selectedId.value! }).get()
-    if (response.error) throw response.error
-    return response.data as OfferCard
+    if (response.error || !response.data || !("school" in response.data)) {
+      throw response.error ?? new Error("Offer detail request failed")
+    }
+    return response.data
   },
 })
 const totalPages = computed(() =>
@@ -146,21 +141,7 @@ function resetPage() {
           class="flex flex-wrap items-center justify-between gap-3 rounded-box bg-base-100 p-4 text-sm"
           aria-live="polite"
         >
-          <p>
-            <strong>{{ offersQuery.data.value.total.toLocaleString() }}</strong> 条匹配记录
-            <span class="text-base-content/60"
-              >· 入学年份
-              {{ offersQuery.data.value.coverage.admissionYears.join(", ") || "暂无" }}</span
-            >
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <span
-              v-for="(count, label) in offersQuery.data.value.coverage.resultCounts"
-              :key="label"
-              class="badge badge-outline"
-              >{{ label }} {{ count }}</span
-            >
-          </div>
+          <p><strong>{{ offersQuery.data.value.total.toLocaleString() }}</strong> 条匹配记录</p>
         </section>
         <section
           v-if="offersQuery.data.value.items.length"

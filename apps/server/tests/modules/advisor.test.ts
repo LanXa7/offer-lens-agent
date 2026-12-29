@@ -31,7 +31,7 @@ describe("advisor read-only tools", () => {
     }))
     const tools = createAdvisorTools("account-17", {
       getProfile,
-      listOffers: mockFn(),
+      pageOffers: mockFn(),
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
     })
@@ -58,17 +58,16 @@ describe("advisor read-only tools", () => {
     expect(tools.every((tool) => tool.readOnly === true)).toBe(true)
   })
 
-  it("reports full-corpus result counts while fetching only one summary row", async () => {
+  it("reports the full matching record total while fetching one summary row", async () => {
     const list = mockFn(async () => ({
       items: [],
       total: 2,
       pageIndex: 0,
       pageSize: 1,
-      coverage: { admissionYears: ["2022", "2023"], resultCounts: { Admit: 1, Reject: 1 } },
     }))
     const tools = createAdvisorTools("account-17", {
       getProfile: mockFn(),
-      listOffers: list,
+      pageOffers: list,
       resolveSchool: mockFn(async () => ({ reviewStatus: "needs-review", candidates: [] })),
       scoreRisk: mockFn(),
     })
@@ -82,17 +81,13 @@ describe("advisor read-only tools", () => {
     const content = result.content.find((item) => item.type === "text")
 
     expect(list).toHaveBeenCalledWith({
-      school: "Example University",
-      degree: "MS",
-      major: undefined,
-      admissionYear: undefined,
       pageIndex: 0,
       pageSize: 1,
+      filters: { school: "Example University", degree: "MS" },
     })
     expect(content?.type === "text" ? JSON.parse(content.text) : null).toMatchObject({
       status: "available",
       total: 2,
-      resultCounts: { Admit: 1, Reject: 1 },
       source: "HistoricalApplicationRecord shared corpus",
     })
   })
@@ -131,11 +126,10 @@ describe("advisor read-only tools", () => {
       total: 19,
       pageIndex: 0,
       pageSize: 5,
-      coverage: { admissionYears: ["2023"], resultCounts: { Admit: 19 } },
     }))
     const tools = createAdvisorTools("account-17", {
       getProfile: mockFn(),
-      listOffers: list,
+      pageOffers: list,
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
     })
@@ -147,7 +141,11 @@ describe("advisor read-only tools", () => {
     )
     const content = result.content.find((item) => item.type === "text")
 
-    expect(list).toHaveBeenCalledWith({ school: "Example University", pageIndex: 0, pageSize: 5 })
+    expect(list).toHaveBeenCalledWith({
+      pageIndex: 0,
+      pageSize: 5,
+      filters: { school: "Example University" },
+    })
     expect(content?.type === "text" ? JSON.parse(content.text) : null).toMatchObject({
       total: 19,
       returned: 5,
@@ -167,7 +165,7 @@ describe("advisor read-only tools", () => {
     }
     const tools = createAdvisorTools("account-17", {
       getProfile: mockFn(),
-      listOffers: mockFn(),
+      pageOffers: mockFn(),
       resolveSchool: mockFn(() => ambiguous),
       scoreRisk: mockFn(async () => ({
         status: "unavailable" as const,
@@ -204,7 +202,7 @@ describe("advisor read-only tools", () => {
       getProfile: mockFn(async () => {
         throw new Error("database rejected private password bytes")
       }),
-      listOffers: mockFn(),
+      pageOffers: mockFn(),
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
     })
@@ -233,7 +231,6 @@ describe("advisor read-only tools", () => {
       total: 12,
       pageIndex: 0,
       pageSize: 1,
-      coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 4, Reject: 8 } },
     }))
 
     const result = await runAdvisor(
@@ -241,7 +238,7 @@ describe("advisor read-only tools", () => {
         accountId: "account-17",
         dependencies: {
           getProfile: mockFn(),
-          listOffers: list,
+          pageOffers: list,
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -262,7 +259,7 @@ describe("advisor read-only tools", () => {
       {
         type: "tool-result",
         tool: "historical_statistics",
-        summary: "available, 12 records, years 2019, 2023, outcomes Admit=4, Reject=8",
+        summary: "available, 12 records",
         source: "HistoricalApplicationRecord shared corpus",
       },
     ])
@@ -278,7 +275,7 @@ describe("advisor read-only tools", () => {
         accountId: "account-17",
         dependencies: {
           getProfile: mockFn(),
-          listOffers: mockFn(),
+          pageOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -303,7 +300,7 @@ describe("advisor read-only tools", () => {
         accountId: "account-17",
         dependencies: {
           getProfile: mockFn(),
-          listOffers: mockFn(),
+          pageOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -329,7 +326,7 @@ describe("advisor read-only tools", () => {
         accountId: "account-17",
         dependencies: {
           getProfile: mockFn(),
-          listOffers: mockFn(),
+          pageOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },

@@ -128,7 +128,7 @@ function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies 
   let offerReads = 0
   return {
     getProfile: async () => ({ undergraduateGpa: "3.8/4.0", privateNotes: "private-notes" }),
-    listOffers: async () => {
+    pageOffers: async () => {
       offerReads += 1
       if (failFirstOfferRead && offerReads === 1)
         throw new Error("synthetic transient repository failure")
@@ -164,7 +164,6 @@ function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies 
         total: 12,
         pageIndex: 0,
         pageSize: 5,
-        coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 5, Reject: 7 } },
       }
     },
     resolveSchool: async () => ({

@@ -74,7 +74,7 @@ export async function resolveAgentSchool(name: string): Promise<unknown> {
 export function createAdvisorDependencies(): AdvisorToolDependencies {
   return {
     getProfile: StudentProfileBusinessService.getProfile,
-    listOffers: OfferCardsBusinessService.list,
+    pageOffers: OfferCardsBusinessService.page,
     resolveSchool: resolveAgentSchool,
     scoreRisk: scoreAdmissionRisk,
   }

@@ -1,14 +1,14 @@
 {
   "requiredHumanReviews": 30,
   "queueSize": 30,
-  "verifiedCount": 0,
-  "pendingCount": 30,
+  "verifiedCount": 30,
+  "pendingCount": 0,
   "invalidCount": 0,
   "decisionCounts": {
-    "correct": 0,
-    "incorrect": 0,
-    "ambiguous": 0,
-    "out-of-catalog": 0
+    "correct": 17,
+    "incorrect": 6,
+    "ambiguous": 2,
+    "out-of-catalog": 5
   },
   "errors": []
 }

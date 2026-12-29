@@ -5,32 +5,9 @@ import { ApplicantProfile } from "../../model/applicant-profile"
 import { nextId } from "../../shared/id"
 import type { StudentProfileModel } from "./model"
 
-const profileView = dto.view(ApplicantProfile, (profile) => [
-  profile.id,
-  profile.undergraduateSchool,
-  profile.undergraduateSchoolRank,
-  profile.undergraduateMajor,
-  profile.undergraduateGpa,
-  profile.graduateSchool,
-  profile.graduateMajor,
-  profile.graduateGpa,
-  profile.toeflTotal,
-  profile.greTotal,
-  profile.targetDegree,
-  profile.targetMajor,
-  profile.targetAdmissionYear,
-])
+const profileView = dto.view(ApplicantProfile, (profile) => [profile.$allScalars])
 
-const applicationView = dto.view(Application, (application) => [
-  application.id,
-  application.schoolName,
-  application.programName,
-  application.degree,
-  application.major,
-  application.admissionYear,
-  application.admissionSemester,
-  application.result,
-])
+const applicationView = dto.view(Application, (application) => [application.$allScalars])
 
 type ProfileInput = StudentProfileModel["updateProfile"]
 type ApplicationInput = StudentProfileModel["createApplication"]

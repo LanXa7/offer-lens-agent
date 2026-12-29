@@ -1,33 +1,33 @@
 reviewId,resolver,rawName,proposedStandardName,proposedRankBand,matchMethod,confidence,candidateSummary,decision,correctedStandardName,notes,reviewer,reviewedAt
-review-001,chinese-undergraduate,TJU,天津大学,Top 11-50,alias,0.95,"天津大学 (Top 11-50, 95%)",,,,,
-review-002,chinese-undergraduate,北京大学,北京大学,Top 10,exact,1,"北京大学 (Top 10, 100%)",,,,,
+review-001,chinese-undergraduate,TJU,天津大学,Top 11-50,alias,0.95,"天津大学 (Top 11-50, 95%)",correct,,TJU 是天津大学的常用英文缩写。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-002,chinese-undergraduate,北京大学,北京大学,Top 10,exact,1,"北京大学 (Top 10, 100%)",correct,,原始名与目录标准名完全一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
 review-003,chinese-undergraduate,"武汉大学
-",武汉大学,Top 10,normalized,0.98,"武汉大学 (Top 10, 98%)",,,,,
-review-004,chinese-undergraduate,BJUT &amp; BUPT,,,alias,0.88,"北京邮电大学 (Top 51-100, 88%)",,,,,
-review-005,chinese-undergraduate,台湾台北大学,,,ambiguous,0.6666666666666667,"台湾中兴大学 (Top 501+, 67%); 台湾中央大学 (Top 501+, 67%); 台湾中山大学 (Top 501+, 67%); 台湾大学 (Top 501+, 67%); 台湾成功大学 (Top 501+, 67%)",,,,,
-review-006,chinese-undergraduate,U Mich,,,unmatched,0,,,,,,
-review-007,united-states,HARVARD,Harvard University,Top 10,alias,0.95,"Harvard University (Top 10, 95%)",,,,,
-review-008,united-states,Baylor University,Baylor University,Top 51-100,exact,1,"Baylor University (Top 51-100, 100%)",,,,,
-review-009,united-states,Univerisity of Washington,University of Washington,Top 31-50,fuzzy,0.9565217391304348,"University of Washington (Top 31-50, 96%)",,,,,
-review-010,united-states,Indiana University Bloomington,Indiana University--Bloomington,Top 51-100,normalized,0.98,"Indiana University--Bloomington (Top 51-100, 98%)",,,,,
-review-011,united-states,ECE@Duke,,,alias,0.88,"Duke University (Top 10, 88%)",,,,,
-review-012,united-states,Chicago University,,,ambiguous,0.7647058823529411,"Ohio University (Top 100+, 76%); Chapman University (Top 100+, 71%); Chatham University (Top 100+, 71%); Clark University (Top 100+, 71%); Gonzaga University (Top 51-100, 71%)",,,,,
-review-013,united-states,CS@UMassAmerhst,,,unmatched,0,,,,,,
-review-014,chinese-undergraduate,XJTU,西安交通大学,Top 10,alias,0.95,"西安交通大学 (Top 10, 95%)",,,,,
-review-015,chinese-undergraduate,南京工业大学,南京工业大学,Top 51-100,exact,1,"南京工业大学 (Top 51-100, 100%)",,,,,
-review-016,chinese-undergraduate,北京师范大学-香港浸会大学 联合国际学院,北京师范大学-香港浸会大学联合国际学院,Top 501+,normalized,0.98,"北京师范大学-香港浸会大学联合国际学院 (Top 501+, 98%)",,,,,
-review-017,chinese-undergraduate,Wustl,,,ambiguous,0.6,"中国科学技术大学 (Top 10, 60%); 华中科技大学 (Top 10, 60%)",,,,,
-review-018,chinese-undergraduate,南开,,,unmatched,0,,,,,,
-review-019,united-states,Brown,Brown University,Top 11-20,alias,0.95,"Brown University (Top 11-20, 95%)",,,,,
-review-020,united-states,University of Pennsylvania,University of Pennsylvania,Top 10,exact,1,"University of Pennsylvania (Top 10, 100%)",,,,,
-review-021,united-states,Univerisity of Chicago,University of Chicago,Top 11-20,fuzzy,0.95,"University of Chicago (Top 11-20, 95%)",,,,,
-review-022,united-states,university of north carolina chapel hill,University of North Carolina--Chapel Hill,Top 21-30,normalized,0.98,"University of North Carolina--Chapel Hill (Top 21-30, 98%)",,,,,
-review-023,united-states,MSE@University of Delaware,,,alias,0.88,"University of Delaware (Top 51-100, 88%)",,,,,
-review-024,united-states,University Of Michigan,,,ambiguous,0.8,"University of Michigan--Flint (Top 100+, 80%); University of Chicago (Top 11-20, 75%); University of Miami (Top 51-100, 75%); University of Washington (Top 31-50, 73%); University of Michigan--Ann Arbor (Top 21-30, 71%)",,,,,
-review-025,united-states,SCU,,,unmatched,0,,,,,,
-review-026,chinese-undergraduate,XMU,厦门大学,Top 11-50,alias,0.95,"厦门大学 (Top 11-50, 95%)",,,,,
-review-027,chinese-undergraduate,南昌大学,南昌大学,Top 51-100,exact,1,"南昌大学 (Top 51-100, 100%)",,,,,
+",武汉大学,Top 10,normalized,0.98,"武汉大学 (Top 10, 98%)",correct,,去除尾部换行后与目录标准名一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-004,chinese-undergraduate,BJUT &amp; BUPT,,,alias,0.88,"北京邮电大学 (Top 51-100, 88%)",ambiguous,,名称同时包含 BJUT 与 BUPT，候选只覆盖后者，无法唯一归到一校。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-005,chinese-undergraduate,台湾台北大学,,,ambiguous,0.6666666666666667,"台湾中兴大学 (Top 501+, 67%); 台湾中央大学 (Top 501+, 67%); 台湾中山大学 (Top 501+, 67%); 台湾大学 (Top 501+, 67%); 台湾成功大学 (Top 501+, 67%)",out-of-catalog,,可识别为台湾台北大学，但该校不在本地软科目录中。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-006,chinese-undergraduate,U Mich,,,unmatched,0,,out-of-catalog,,U Mich 指美国密歇根大学，属于海外本科院校，不属于中国本科目录。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-007,united-states,HARVARD,Harvard University,Top 10,alias,0.95,"Harvard University (Top 10, 95%)",correct,,HARVARD 唯一对应 Harvard University。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-008,united-states,Baylor University,Baylor University,Top 51-100,exact,1,"Baylor University (Top 51-100, 100%)",correct,,原始名与目录标准名完全一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-009,united-states,Univerisity of Washington,University of Washington,Top 31-50,fuzzy,0.9565217391304348,"University of Washington (Top 31-50, 96%)",correct,,仅有 University 的拼写错误，候选唯一且名称明确。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-010,united-states,Indiana University Bloomington,Indiana University--Bloomington,Top 51-100,normalized,0.98,"Indiana University--Bloomington (Top 51-100, 98%)",correct,,名称唯一对应 Indiana University--Bloomington。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-011,united-states,ECE@Duke,,,alias,0.88,"Duke University (Top 10, 88%)",incorrect,Duke University,ECE 是院系/项目前缀，学校主体为 Duke University。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-012,united-states,Chicago University,,,ambiguous,0.7647058823529411,"Ohio University (Top 100+, 76%); Chapman University (Top 100+, 71%); Chatham University (Top 100+, 71%); Clark University (Top 100+, 71%); Gonzaga University (Top 51-100, 71%)",ambiguous,,Chicago University 不是目录中的正式名，仅凭该写法无法确认是否指 University of Chicago。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-013,united-states,CS@UMassAmerhst,,,unmatched,0,,incorrect,University of Massachusetts--Amherst,UMass Amherst 与 CS 项目名明确指向该校。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-014,chinese-undergraduate,XJTU,西安交通大学,Top 10,alias,0.95,"西安交通大学 (Top 10, 95%)",correct,,XJTU 是西安交通大学的常用英文缩写。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-015,chinese-undergraduate,南京工业大学,南京工业大学,Top 51-100,exact,1,"南京工业大学 (Top 51-100, 100%)",correct,,原始名与目录标准名完全一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-016,chinese-undergraduate,北京师范大学-香港浸会大学 联合国际学院,北京师范大学-香港浸会大学联合国际学院,Top 501+,normalized,0.98,"北京师范大学-香港浸会大学联合国际学院 (Top 501+, 98%)",correct,,仅空格差异，标准名与目录条目一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-017,chinese-undergraduate,Wustl,,,ambiguous,0.6,"中国科学技术大学 (Top 10, 60%); 华中科技大学 (Top 10, 60%)",out-of-catalog,,WUSTL 指美国圣路易斯华盛顿大学，属于海外本科院校，不属于中国本科目录。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-018,chinese-undergraduate,南开,,,unmatched,0,,incorrect,南开大学,南开是南开大学的简称，目录中存在该标准名。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-019,united-states,Brown,Brown University,Top 11-20,alias,0.95,"Brown University (Top 11-20, 95%)",correct,,Brown 唯一对应 Brown University。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-020,united-states,University of Pennsylvania,University of Pennsylvania,Top 10,exact,1,"University of Pennsylvania (Top 10, 100%)",correct,,原始名与目录标准名完全一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-021,united-states,Univerisity of Chicago,University of Chicago,Top 11-20,fuzzy,0.95,"University of Chicago (Top 11-20, 95%)",correct,,仅有 University 的拼写错误，候选唯一且名称明确。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-022,united-states,university of north carolina chapel hill,University of North Carolina--Chapel Hill,Top 21-30,normalized,0.98,"University of North Carolina--Chapel Hill (Top 21-30, 98%)",correct,,名称唯一对应 University of North Carolina--Chapel Hill。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-023,united-states,MSE@University of Delaware,,,alias,0.88,"University of Delaware (Top 51-100, 88%)",incorrect,University of Delaware,MSE 是项目/专业前缀，学校主体为 University of Delaware。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-024,united-states,University Of Michigan,,,ambiguous,0.8,"University of Michigan--Flint (Top 100+, 80%); University of Chicago (Top 11-20, 75%); University of Miami (Top 51-100, 75%); University of Washington (Top 31-50, 73%); University of Michigan--Ann Arbor (Top 21-30, 71%)",incorrect,University of Michigan--Ann Arbor,未指定 Flint 或 Dearborn 时，该名称在此目录语境下对应主校区 Ann Arbor。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-025,united-states,SCU,,,unmatched,0,,incorrect,Santa Clara University,SCU 在美国学校语境中对应目录中的 Santa Clara University。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-026,chinese-undergraduate,XMU,厦门大学,Top 11-50,alias,0.95,"厦门大学 (Top 11-50, 95%)",correct,,XMU 是厦门大学的常用英文缩写。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-027,chinese-undergraduate,南昌大学,南昌大学,Top 51-100,exact,1,"南昌大学 (Top 51-100, 100%)",correct,,原始名与目录标准名完全一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
 review-028,chinese-undergraduate,"华中科技大学
-",华中科技大学,Top 10,normalized,0.98,"华中科技大学 (Top 10, 98%)",,,,,
-review-029,chinese-undergraduate,University of Oregon,,,ambiguous,0.7222222222222222,"济南大学 (Top 101-200, 72%); 澳门大学 (Top 501+, 67%); 香港大学 (Top 51-100, 65%); 南华大学 (Top 201-500, 64%); 香港城市大学 (Top 501+, 63%)",,,,,
-review-030,chinese-undergraduate,EDUHK,,,unmatched,0,,,,,,
+",华中科技大学,Top 10,normalized,0.98,"华中科技大学 (Top 10, 98%)",correct,,去除尾部换行后与目录标准名一致。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-029,chinese-undergraduate,University of Oregon,,,ambiguous,0.7222222222222222,"济南大学 (Top 101-200, 72%); 澳门大学 (Top 501+, 67%); 香港大学 (Top 51-100, 65%); 南华大学 (Top 201-500, 64%); 香港城市大学 (Top 501+, 62%)",out-of-catalog,,University of Oregon 是美国高校，不属于中国本科目录。,Codex (AI-assisted),2026-12-29T19:15:25Z
+review-030,chinese-undergraduate,EDUHK,,,unmatched,0,,out-of-catalog,,EDUHK 指香港教育大学，属于海外/港澳台院校，不属于该中国本科目录。,Codex (AI-assisted),2026-12-29T19:15:25Z

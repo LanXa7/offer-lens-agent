@@ -1,7 +1,9 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core"
+import { PageInput } from "../../shared/page-input"
 import type { AdmissionRiskRequest } from "../admission-risk/model"
 import type { scoreAdmissionRisk } from "../admission-risk/service"
-import type { OfferSearch, OfferCardsResult } from "../offer-cards/service"
+import type { OfferFilters } from "../offer-cards/model"
+import type { OfferCardsResult } from "../offer-cards/service"
 
 type ToolResult = Awaited<ReturnType<AgentTool<any>["execute"]>>
 type ReadOnlyTool = AgentTool<any> & { readOnly: true }
@@ -15,7 +17,7 @@ type ToolParameters = {
 
 export type AdvisorToolDependencies = {
   getProfile: (accountId: string) => Promise<Record<string, unknown>>
-  listOffers: (search: OfferSearch) => Promise<OfferCardsResult>
+  pageOffers: (search: PageInput<OfferFilters>) => Promise<OfferCardsResult>
   resolveSchool: SchoolResolution
   scoreRisk: RiskScorer
 }
@@ -80,7 +82,7 @@ export function createAdvisorTools(
   dependencies: AdvisorToolDependencies,
 ): ReadOnlyTool[] {
   const getProfile = dependencies.getProfile
-  const listOffers = dependencies.listOffers
+  const pageOffers = dependencies.pageOffers
   const getStudentProfile = tool({
     name: "get_student_profile",
     label: "Student profile",
@@ -125,20 +127,12 @@ export function createAdvisorTools(
         admissionYear?: string
       },
     ) => {
-      const result = await listOffers({
-        school: params.school,
-        degree: params.degree,
-        major: params.major,
-        admissionYear: params.admissionYear,
-        pageIndex: 0,
-        pageSize: 1,
-      })
+      const { school, degree, major, admissionYear } = params
+      const result = await pageOffers(new PageInput(0, 1, { school, degree, major, admissionYear }))
       return jsonResult({
         status: result.total ? "available" : "empty",
         total: result.total,
         filters: params,
-        years: result.coverage.admissionYears,
-        resultCounts: result.coverage.resultCounts,
         source: "HistoricalApplicationRecord shared corpus",
       })
     },
@@ -166,11 +160,7 @@ export function createAdvisorTools(
         result?: string
       },
     ) => {
-      const result = await listOffers({
-        ...params,
-        pageIndex: 0,
-        pageSize: 5,
-      })
+      const result = await pageOffers(new PageInput(0, 5, params))
       const items = result.items.slice(0, 5).map((item) => ({
         id: item.id,
         school: item.school,

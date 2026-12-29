@@ -1,4 +1,42 @@
 services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web
+      - server
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    working_dir: /workspace
+    command: bun run --cwd apps/web dev --host 0.0.0.0
+    expose:
+      - "5173"
+
+  server:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    working_dir: /workspace
+    command: sh -c "bun apps/server/src/db/migrate.ts apply && bun apps/server/src/index.ts"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/offer_lens
+      SERVER_PORT: 3000
+      WEB_ORIGIN: http://localhost:8080
+      JWT_SECRET: acceptance-environment-secret-change-me
+      MODEL_CONFIG_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "3000"
+
   postgres:
     image: postgres:17-alpine
     environment:
@@ -9,6 +47,11 @@ services:
       - "5432:5432"
     volumes:
       - offer_lens_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d offer_lens"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
 
 volumes:
   offer_lens_postgres:

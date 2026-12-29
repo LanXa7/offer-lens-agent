@@ -2,55 +2,9 @@ import { readFile } from "node:fs/promises"
 import { dto, dsl, type TypeOf } from "@ts-grm/core"
 import { sql } from "../../db"
 import { HistoricalApplicationRecord } from "../../model/historical-application-record"
+import type { PageInput } from "../../shared/page-input"
+import type { OfferFilters } from "./model"
 
-export type OfferCard = {
-  id: string
-  school: string
-  program: string | null
-  degree: string | null
-  major: string | null
-  admissionYear: string | null
-  admissionSemester: string | null
-  result: string | null
-  background: {
-    undergraduateSchoolRank: string | null
-    undergraduateSchool: string | null
-    undergraduateMajor: string | null
-    undergraduateGpa: string | null
-    graduateSchool: string | null
-    graduateMajor: string | null
-    graduateGpa: string | null
-    graduateSchoolRank: string | null
-    toefl: string | null
-    gre: string | null
-  }
-  schoolMapping: {
-    status: "matched" | "needs-review"
-    method: string
-    standardName: string | null
-    confidence: number
-  }
-}
-
-export type OfferSearch = {
-  q?: string | null
-  school?: string | null
-  program?: string | null
-  degree?: string | null
-  major?: string | null
-  admissionYear?: string | null
-  result?: string | null
-  pageIndex?: number
-  pageSize?: number
-}
-
-export type OfferCardsResult = {
-  items: OfferCard[]
-  total: number
-  pageIndex: number
-  pageSize: number
-  coverage: { admissionYears: string[]; resultCounts: Record<string, number> }
-}
 type Mapping = {
   rawName: string
   standardName: string | null
@@ -63,20 +17,12 @@ const historicalCardView = dto.view(HistoricalApplicationRecord, (record) => [
   record.$allScalars.exclude("additionalBackgroundInfo"),
 ])
 
-function boundedPageIndex(value: number | undefined): number {
-  return Number.isFinite(value) ? Math.max(0, Math.floor(value!)) : 0
-}
-
-function boundedPageSize(value: number | undefined): number {
-  return Number.isFinite(value) ? Math.max(1, Math.min(100, Math.floor(value!))) : 20
-}
-
 function contains(value: string | null | undefined): string | undefined {
   const normalizedValue = value?.trim()
   return normalizedValue ? normalizedValue : undefined
 }
 
-function createOfferQuery(search: OfferSearch) {
+function createOfferQuery(search: OfferFilters) {
   return sql.createQuery(HistoricalApplicationRecord, (q, record) => {
     const query = contains(search.q)
     const school = contains(search.school)
@@ -104,7 +50,7 @@ function createOfferQuery(search: OfferSearch) {
   })
 }
 
-function card(row: TypeOf<typeof historicalCardView>, mappings: Map<string, Mapping>): OfferCard {
+function card(row: TypeOf<typeof historicalCardView>, mappings: Map<string, Mapping>) {
   const mapping = mappings.get(row.schoolName ?? "")
   return {
     id: String(row.id),
@@ -154,31 +100,18 @@ async function loadMappings(): Promise<Map<string, Mapping>> {
 }
 
 export class OfferCardsBusinessService {
-  static async list(search: OfferSearch): Promise<OfferCardsResult> {
-    const pageIndex = boundedPageIndex(search.pageIndex)
-    const pageSize = boundedPageSize(search.pageSize)
-    const [page, rows] = await Promise.all([
-      createOfferQuery(search).fetchPage({ pageNo: pageIndex + 1, pageSize }),
-      createOfferQuery(search).fetchList(),
-    ])
+  static async page({ pageIndex, pageSize, filters }: PageInput<OfferFilters>) {
+    const page = await createOfferQuery(filters).fetchPage({ pageNo: pageIndex + 1, pageSize })
     const mappings = await loadMappings()
-    const resultCounts: Record<string, number> = {}
-    const admissionYears = new Set<string>()
-    for (const row of rows) {
-      if (row.admissionYear) admissionYears.add(row.admissionYear)
-      if (row.applicationResult)
-        resultCounts[row.applicationResult] = (resultCounts[row.applicationResult] ?? 0) + 1
-    }
     return {
       items: page.rows.map((row) => card(row, mappings)),
       total: page.totalRowCount,
       pageIndex,
       pageSize,
-      coverage: { admissionYears: [...admissionYears].sort(), resultCounts },
     }
   }
 
-  static async detail(id: string): Promise<OfferCard | null> {
+  static async detail(id: string) {
     const row = await sql
       .createQuery(HistoricalApplicationRecord, (q, record) => {
         q.where(record.id.eq(id))
@@ -189,3 +122,5 @@ export class OfferCardsBusinessService {
     return card(row, await loadMappings())
   }
 }
+
+export type OfferCardsResult = Awaited<ReturnType<typeof OfferCardsBusinessService.page>>
