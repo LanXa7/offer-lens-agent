@@ -1,0 +1,29 @@
+{
+  "processingVersion": "school-resolver-1.0.0",
+  "sourceFiles": [
+    {
+      "name": "application_details.json",
+      "sha256": "d665321b66ea99a07fb57cfcb7774fdaa6599f20c5a7e23f9538cc022feb3bac"
+    },
+    {
+      "name": "school_rank.json",
+      "sha256": "f3c8f114fb5dbc6c29b5a14bfa9c5f737b791b449a1a3d0d274931a362a32669"
+    },
+    {
+      "name": "软科总榜单.csv",
+      "sha256": "d8f2665e2f12b1d9286ce0fe803385215f862581ea438626e71f6c50b0696ca3"
+    }
+  ],
+  "datasetVersion": "24d4fb0318b5768aceed14d57f3dc3c3f662cc24a9cd387fa047a8ece55c4350",
+  "artifacts": {
+    "school-mappings.json": {
+      "sha256": "9ddbe220dc6e119e40aecfe848a424688211d35ec82a847be31358612616adad"
+    },
+    "school-mapping-report.json": {
+      "sha256": "665464325e6ef9ad86f3670578c9e4a4a0635211ca69107c494644237c331287"
+    },
+    "school-review-queue.json": {
+      "sha256": "bf341025d8b5b4951b190d0bbe6a7e7f51f5a746d520ee51d48b73caa894516b"
+    }
+  }
+}

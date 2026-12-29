@@ -1,0 +1,14 @@
+{
+  "requiredHumanReviews": 30,
+  "queueSize": 30,
+  "verifiedCount": 30,
+  "pendingCount": 0,
+  "invalidCount": 0,
+  "decisionCounts": {
+    "correct": 17,
+    "incorrect": 6,
+    "ambiguous": 2,
+    "out-of-catalog": 5
+  },
+  "errors": []
+}

@@ -1,8 +1,8 @@
-import vue from "@vitejs/plugin-vue";
-import VueRouter from "vue-router/vite";
-import tailwindcss from "@tailwindcss/vite";
-import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue"
+import VueRouter from "vue-router/vite"
+import tailwindcss from "@tailwindcss/vite"
+import { fileURLToPath, URL } from "node:url"
+import { defineConfig } from "vite"
 
 export default defineConfig(({ command }) => ({
   plugins: [
@@ -30,4 +30,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+}))

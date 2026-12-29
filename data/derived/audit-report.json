@@ -1,0 +1,976 @@
+{
+  "recordCount": 9191,
+  "fieldCount": 20,
+  "fields": [
+    {
+      "name": "additional_background_info",
+      "observedTypes": {
+        "null": 7776,
+        "string": 1415
+      },
+      "missingCount": 7776,
+      "emptyStringCount": 1,
+      "uniqueCount": 1133,
+      "frequentValues": [],
+      "anomalies": [
+        "1 empty strings"
+      ],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "admission_semester",
+      "observedTypes": {
+        "null": 1,
+        "string": 9190
+      },
+      "missingCount": 1,
+      "emptyStringCount": 0,
+      "uniqueCount": 3,
+      "frequentValues": [
+        {
+          "value": "Fall",
+          "count": 8906
+        },
+        {
+          "value": "Spring",
+          "count": 258
+        },
+        {
+          "value": "Summer",
+          "count": 26
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "admission_year",
+      "observedTypes": {
+        "string": 9191
+      },
+      "missingCount": 0,
+      "emptyStringCount": 0,
+      "uniqueCount": 17,
+      "frequentValues": [
+        {
+          "value": "2020",
+          "count": 1910
+        },
+        {
+          "value": "2019",
+          "count": 1890
+        },
+        {
+          "value": "2021",
+          "count": 1383
+        },
+        {
+          "value": "2018",
+          "count": 1299
+        },
+        {
+          "value": "2022",
+          "count": 1251
+        },
+        {
+          "value": "2023",
+          "count": 976
+        },
+        {
+          "value": "2024",
+          "count": 304
+        },
+        {
+          "value": "2013",
+          "count": 71
+        },
+        {
+          "value": "2017",
+          "count": 48
+        },
+        {
+          "value": "2016",
+          "count": 16
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "application_result",
+      "observedTypes": {
+        "string": 9191
+      },
+      "missingCount": 0,
+      "emptyStringCount": 0,
+      "uniqueCount": 5,
+      "frequentValues": [
+        {
+          "value": "AD无奖",
+          "count": 4536
+        },
+        {
+          "value": "Reject",
+          "count": 2790
+        },
+        {
+          "value": "Offer",
+          "count": 919
+        },
+        {
+          "value": "AD小奖",
+          "count": 677
+        },
+        {
+          "value": "Waiting",
+          "count": 269
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "degree",
+      "observedTypes": {
+        "string": 9191
+      },
+      "missingCount": 0,
+      "emptyStringCount": 0,
+      "uniqueCount": 10,
+      "frequentValues": [
+        {
+          "value": "MS",
+          "count": 7938
+        },
+        {
+          "value": "PhD",
+          "count": 938
+        },
+        {
+          "value": "Meng",
+          "count": 168
+        },
+        {
+          "value": "MA",
+          "count": 99
+        },
+        {
+          "value": "MPH",
+          "count": 34
+        },
+        {
+          "value": "MEd",
+          "count": 6
+        },
+        {
+          "value": "BA",
+          "count": 4
+        },
+        {
+          "value": "BS",
+          "count": 2
+        },
+        {
+          "value": "MBA",
+          "count": 1
+        },
+        {
+          "value": "Mphi",
+          "count": 1
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "g_individual_total",
+      "observedTypes": {
+        "null": 4642,
+        "string": 4549
+      },
+      "missingCount": 4642,
+      "emptyStringCount": 0,
+      "uniqueCount": 1517,
+      "frequentValues": [
+        {
+          "value": "325",
+          "count": 96
+        },
+        {
+          "value": "320",
+          "count": 87
+        },
+        {
+          "value": "323",
+          "count": 83
+        },
+        {
+          "value": "324",
+          "count": 79
+        },
+        {
+          "value": "330",
+          "count": 70
+        },
+        {
+          "value": "327",
+          "count": 67
+        },
+        {
+          "value": "328",
+          "count": 65
+        },
+        {
+          "value": "322",
+          "count": 64
+        },
+        {
+          "value": "321",
+          "count": 62
+        },
+        {
+          "value": "326",
+          "count": 53
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "graduate_gpa_rank",
+      "observedTypes": {
+        "null": 8730,
+        "string": 461
+      },
+      "missingCount": 8730,
+      "emptyStringCount": 0,
+      "uniqueCount": 276,
+      "frequentValues": [
+        {
+          "value": "3.8",
+          "count": 15
+        },
+        {
+          "value": "3.7",
+          "count": 13
+        },
+        {
+          "value": "4.0||||",
+          "count": 13
+        },
+        {
+          "value": "4.0",
+          "count": 11
+        },
+        {
+          "value": "4/4",
+          "count": 8
+        },
+        {
+          "value": "3.5",
+          "count": 7
+        },
+        {
+          "value": "3.6",
+          "count": 7
+        },
+        {
+          "value": "4",
+          "count": 6
+        },
+        {
+          "value": "3.8||||",
+          "count": 5
+        },
+        {
+          "value": "3.9||||",
+          "count": 5
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "graduate_major",
+      "observedTypes": {
+        "null": 8696,
+        "string": 495
+      },
+      "missingCount": 8696,
+      "emptyStringCount": 1,
+      "uniqueCount": 264,
+      "frequentValues": [
+        {
+          "value": "CS",
+          "count": 33
+        },
+        {
+          "value": "EE",
+          "count": 25
+        },
+        {
+          "value": "ME",
+          "count": 19
+        },
+        {
+          "value": "Statistics",
+          "count": 10
+        },
+        {
+          "value": "Biostatistics",
+          "count": 8
+        },
+        {
+          "value": "cs",
+          "count": 7
+        },
+        {
+          "value": "Stat",
+          "count": 7
+        },
+        {
+          "value": "统计",
+          "count": 7
+        },
+        {
+          "value": "金融",
+          "count": 7
+        },
+        {
+          "value": "Biostat",
+          "count": 6
+        }
+      ],
+      "anomalies": [
+        "1 empty strings"
+      ],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "graduate_school_name",
+      "observedTypes": {
+        "null": 9187,
+        "string": 4
+      },
+      "missingCount": 9187,
+      "emptyStringCount": 0,
+      "uniqueCount": 4,
+      "frequentValues": [
+        {
+          "value": "BU",
+          "count": 1
+        },
+        {
+          "value": "NYU",
+          "count": 1
+        },
+        {
+          "value": "SEATTLEU",
+          "count": 1
+        },
+        {
+          "value": "WMU",
+          "count": 1
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "graduate_school_rank",
+      "observedTypes": {
+        "null": 8115,
+        "string": 1076
+      },
+      "missingCount": 8115,
+      "emptyStringCount": 1,
+      "uniqueCount": 8,
+      "frequentValues": [
+        {
+          "value": "海外研究生",
+          "count": 686
+        },
+        {
+          "value": "研究生",
+          "count": 146
+        },
+        {
+          "value": "研究生Top15",
+          "count": 86
+        },
+        {
+          "value": "研究生Top30",
+          "count": 59
+        },
+        {
+          "value": "研究生其他211/985",
+          "count": 57
+        },
+        {
+          "value": "研究生非211/985",
+          "count": 39
+        },
+        {
+          "value": "研究生：北大，清华，科大，中科院，特色学校牛专业",
+          "count": 1
+        },
+        {
+          "value": "研究生：南大，浙大，复旦，上交",
+          "count": 1
+        }
+      ],
+      "anomalies": [
+        "1 empty strings"
+      ],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "id",
+      "observedTypes": {
+        "number": 9191
+      },
+      "missingCount": 0,
+      "emptyStringCount": 0,
+      "uniqueCount": 9191,
+      "frequentValues": [
+        {
+          "value": 1000092,
+          "count": 1
+        },
+        {
+          "value": 1000106,
+          "count": 1
+        },
+        {
+          "value": 1000178,
+          "count": 1
+        },
+        {
+          "value": 1000429,
+          "count": 1
+        },
+        {
+          "value": 1000627,
+          "count": 1
+        },
+        {
+          "value": 1000654,
+          "count": 1
+        },
+        {
+          "value": 1003925,
+          "count": 1
+        },
+        {
+          "value": 1004858,
+          "count": 1
+        },
+        {
+          "value": 1006460,
+          "count": 1
+        },
+        {
+          "value": 1008593,
+          "count": 1
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "major",
+      "observedTypes": {
+        "null": 4,
+        "string": 9187
+      },
+      "missingCount": 4,
+      "emptyStringCount": 0,
+      "uniqueCount": 29,
+      "frequentValues": [
+        {
+          "value": "CS",
+          "count": 3776
+        },
+        {
+          "value": "EE",
+          "count": 1344
+        },
+        {
+          "value": "DataScience/Analytics",
+          "count": 783
+        },
+        {
+          "value": "Stat/Biostat",
+          "count": 744
+        },
+        {
+          "value": "MIS",
+          "count": 371
+        },
+        {
+          "value": "MFE/Fin/FinMath",
+          "count": 362
+        },
+        {
+          "value": "ME",
+          "count": 274
+        },
+        {
+          "value": "CompEng",
+          "count": 271
+        },
+        {
+          "value": "Other",
+          "count": 264
+        },
+        {
+          "value": "IEOR",
+          "count": 208
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "result_school_country",
+      "observedTypes": {
+        "string": 9191
+      },
+      "missingCount": 0,
+      "emptyStringCount": 0,
+      "uniqueCount": 1,
+      "frequentValues": [
+        {
+          "value": "美国",
+          "count": 9191
+        }
+      ],
+      "anomalies": [],
+      "constant": true,
+      "lowVariance": true
+    },
+    {
+      "name": "school_name",
+      "observedTypes": {
+        "null": 33,
+        "string": 9158
+      },
+      "missingCount": 33,
+      "emptyStringCount": 0,
+      "uniqueCount": 1371,
+      "frequentValues": [
+        {
+          "value": "CMU",
+          "count": 504
+        },
+        {
+          "value": "USC",
+          "count": 391
+        },
+        {
+          "value": "NEU",
+          "count": 341
+        },
+        {
+          "value": "UCSD",
+          "count": 283
+        },
+        {
+          "value": "UIUC",
+          "count": 234
+        },
+        {
+          "value": "COLUMBIA",
+          "count": 225
+        },
+        {
+          "value": "JHU",
+          "count": 216
+        },
+        {
+          "value": "NYU",
+          "count": 191
+        },
+        {
+          "value": "DUKE",
+          "count": 178
+        },
+        {
+          "value": "UCI",
+          "count": 161
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "specific_program_name",
+      "observedTypes": {
+        "null": 3903,
+        "string": 5288
+      },
+      "missingCount": 3903,
+      "emptyStringCount": 0,
+      "uniqueCount": 1266,
+      "frequentValues": [
+        {
+          "value": "CS",
+          "count": 1003
+        },
+        {
+          "value": "ECE",
+          "count": 254
+        },
+        {
+          "value": "EE",
+          "count": 187
+        },
+        {
+          "value": "MS in Computer Science",
+          "count": 137
+        },
+        {
+          "value": "MCS",
+          "count": 97
+        },
+        {
+          "value": "MSCS",
+          "count": 93
+        },
+        {
+          "value": "Data Science",
+          "count": 85
+        },
+        {
+          "value": "Statistics",
+          "count": 81
+        },
+        {
+          "value": "ME",
+          "count": 67
+        },
+        {
+          "value": "CE",
+          "count": 57
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "t_individual_total",
+      "observedTypes": {
+        "null": 4970,
+        "string": 4221
+      },
+      "missingCount": 4970,
+      "emptyStringCount": 0,
+      "uniqueCount": 1504,
+      "frequentValues": [
+        {
+          "value": "102",
+          "count": 140
+        },
+        {
+          "value": "103",
+          "count": 132
+        },
+        {
+          "value": "106",
+          "count": 124
+        },
+        {
+          "value": "105",
+          "count": 120
+        },
+        {
+          "value": "104",
+          "count": 116
+        },
+        {
+          "value": "100",
+          "count": 106
+        },
+        {
+          "value": "101",
+          "count": 101
+        },
+        {
+          "value": "107",
+          "count": 91
+        },
+        {
+          "value": "109",
+          "count": 67
+        },
+        {
+          "value": "108",
+          "count": 66
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "undergraduate_gpa_rank",
+      "observedTypes": {
+        "null": 3936,
+        "string": 5255
+      },
+      "missingCount": 3936,
+      "emptyStringCount": 0,
+      "uniqueCount": 2479,
+      "frequentValues": [
+        {
+          "value": "3.7",
+          "count": 67
+        },
+        {
+          "value": "3.8",
+          "count": 66
+        },
+        {
+          "value": "3.5",
+          "count": 60
+        },
+        {
+          "value": "3.6",
+          "count": 50
+        },
+        {
+          "value": "3.9",
+          "count": 50
+        },
+        {
+          "value": "3.3",
+          "count": 33
+        },
+        {
+          "value": "3.4",
+          "count": 32
+        },
+        {
+          "value": "3.7||3.7||",
+          "count": 30
+        },
+        {
+          "value": "3.96",
+          "count": 28
+        },
+        {
+          "value": "3.9||3.9||",
+          "count": 27
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "undergraduate_major",
+      "observedTypes": {
+        "null": 4224,
+        "string": 4967
+      },
+      "missingCount": 4224,
+      "emptyStringCount": 0,
+      "uniqueCount": 1132,
+      "frequentValues": [
+        {
+          "value": "CS",
+          "count": 639
+        },
+        {
+          "value": "EE",
+          "count": 320
+        },
+        {
+          "value": "软件工程",
+          "count": 170
+        },
+        {
+          "value": "cs",
+          "count": 136
+        },
+        {
+          "value": "计算机科学与技术",
+          "count": 119
+        },
+        {
+          "value": "ME",
+          "count": 104
+        },
+        {
+          "value": "自动化",
+          "count": 98
+        },
+        {
+          "value": "SE",
+          "count": 78
+        },
+        {
+          "value": "电子信息工程",
+          "count": 66
+        },
+        {
+          "value": "通信工程",
+          "count": 62
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "undergraduate_school_name",
+      "observedTypes": {
+        "null": 6995,
+        "string": 2196
+      },
+      "missingCount": 6995,
+      "emptyStringCount": 2,
+      "uniqueCount": 647,
+      "frequentValues": [
+        {
+          "value": "ZJU",
+          "count": 53
+        },
+        {
+          "value": "BUPT",
+          "count": 49
+        },
+        {
+          "value": "SJTU",
+          "count": 46
+        },
+        {
+          "value": "WHU",
+          "count": 30
+        },
+        {
+          "value": "SYSU",
+          "count": 29
+        },
+        {
+          "value": "中山大学",
+          "count": 29
+        },
+        {
+          "value": "HUST",
+          "count": 28
+        },
+        {
+          "value": "UCSD",
+          "count": 27
+        },
+        {
+          "value": "上海交通大学",
+          "count": 27
+        },
+        {
+          "value": "电子科技大学",
+          "count": 27
+        }
+      ],
+      "anomalies": [
+        "2 empty strings"
+      ],
+      "constant": false,
+      "lowVariance": false
+    },
+    {
+      "name": "undergraduate_school_rank",
+      "observedTypes": {
+        "null": 1014,
+        "string": 8177
+      },
+      "missingCount": 1014,
+      "emptyStringCount": 0,
+      "uniqueCount": 8,
+      "frequentValues": [
+        {
+          "value": "海本",
+          "count": 2221
+        },
+        {
+          "value": "本科",
+          "count": 1389
+        },
+        {
+          "value": "本科Top15",
+          "count": 1340
+        },
+        {
+          "value": "本科其他985/211",
+          "count": 1161
+        },
+        {
+          "value": "本科Top30",
+          "count": 1125
+        },
+        {
+          "value": "本科非985/211",
+          "count": 908
+        },
+        {
+          "value": "本科：南大，浙大，复旦，上交",
+          "count": 23
+        },
+        {
+          "value": "本科：北大，清华，科大，中科院，特色学校牛专业",
+          "count": 10
+        }
+      ],
+      "anomalies": [],
+      "constant": false,
+      "lowVariance": false
+    }
+  ],
+  "validationAssertions": [
+    {
+      "name": "record IDs are present",
+      "passed": true,
+      "evidence": "9191/9191 present"
+    },
+    {
+      "name": "record IDs are unique",
+      "passed": true,
+      "evidence": "9191/9191 unique"
+    },
+    {
+      "name": "application result labels are present",
+      "passed": true,
+      "evidence": "9191/9191 present"
+    },
+    {
+      "name": "admission years are present",
+      "passed": true,
+      "evidence": "9191/9191 present"
+    },
+    {
+      "name": "record IDs have a supported scalar type",
+      "passed": true,
+      "evidence": "all IDs are strings or numbers"
+    },
+    {
+      "name": "public records omit free text",
+      "passed": true,
+      "evidence": "field excluded from every output record"
+    }
+  ]
+}

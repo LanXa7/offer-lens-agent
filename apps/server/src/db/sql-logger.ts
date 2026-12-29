@@ -1,12 +1,12 @@
-import { spi } from "@ts-grm/sql";
-import type { Logger } from "pino";
+import { spi } from "@ts-grm/sql"
+import type { Logger } from "pino"
 
-const slowQueryThresholdMs = 500;
+const slowQueryThresholdMs = 500
 
 export function createSqlLoggingExecutor(executor: spi.Executor, logger: Logger): spi.Executor {
   return new (class extends spi.AbstractExecutorWrapper {
     override execute(sql: string): Promise<void> {
-      return logExecution(logger, { sql, operation: "EXECUTE" }, () => super.execute(sql));
+      return logExecution(logger, { sql, operation: "EXECUTE" }, () => super.execute(sql))
     }
 
     override executeUpdate(
@@ -19,7 +19,7 @@ export function createSqlLoggingExecutor(executor: spi.Executor, logger: Logger)
         { sql, parameters: args.map((arg) => arg.value), purpose: purpose.kind },
         () => super.executeUpdate(sql, args, purpose),
         (rowCount) => ({ rowCount }),
-      );
+      )
     }
 
     override executeQuery(
@@ -32,7 +32,7 @@ export function createSqlLoggingExecutor(executor: spi.Executor, logger: Logger)
         { sql, parameters: args.map((arg) => arg.value), purpose: purpose.kind },
         () => super.executeQuery(sql, args, purpose),
         (rows) => ({ rowCount: rows.length }),
-      );
+      )
     }
 
     override executeQueries(
@@ -49,9 +49,9 @@ export function createSqlLoggingExecutor(executor: spi.Executor, logger: Logger)
         },
         () => super.executeQueries(sql, binds, purpose),
         (rows) => ({ rowCount: rows.reduce((count, result) => count + result.length, 0) }),
-      );
+      )
     }
-  })(executor);
+  })(executor)
 }
 
 function logExecution<T>(
@@ -60,28 +60,28 @@ function logExecution<T>(
   operation: () => Promise<T>,
   resultFields: (result: T) => Record<string, unknown> = () => ({}),
 ): Promise<T> {
-  const startedAt = performance.now();
+  const startedAt = performance.now()
 
   return operation().then(
     (result) => {
-      const elapsedMs = performance.now() - startedAt;
-      const logFields = { ...fields, ...resultFields(result), durationMs: Math.round(elapsedMs) };
-      const message = "ts-grm SQL";
+      const elapsedMs = performance.now() - startedAt
+      const logFields = { ...fields, ...resultFields(result), durationMs: Math.round(elapsedMs) }
+      const message = "ts-grm SQL"
 
       if (elapsedMs > slowQueryThresholdMs) {
-        logger.warn(logFields, message);
+        logger.warn(logFields, message)
       } else {
-        logger.debug(logFields, message);
+        logger.debug(logFields, message)
       }
 
-      return result;
+      return result
     },
     (error: unknown) => {
       logger.error(
         { ...fields, err: error, durationMs: Math.round(performance.now() - startedAt) },
         "ts-grm SQL failed",
-      );
-      throw error;
+      )
+      throw error
     },
-  );
+  )
 }

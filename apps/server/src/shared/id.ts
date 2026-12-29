@@ -1,5 +1,5 @@
-import { Snowflake } from "@timondev/snowflakes";
+import { Snowflake } from "@timondev/snowflakes"
 
 export function nextId(): string {
-  return Snowflake.generate().toString();
+  return Snowflake.generate().toString()
 }

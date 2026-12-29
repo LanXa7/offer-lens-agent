@@ -1,0 +1,654 @@
+{
+  "requiredHumanReviews": 30,
+  "verifiedCount": 0,
+  "decisionFormat": {
+    "fields": [
+      "reviewId",
+      "decision",
+      "correctedStandardName",
+      "notes",
+      "reviewer",
+      "reviewedAt"
+    ],
+    "allowedValues": [
+      "correct",
+      "incorrect",
+      "ambiguous",
+      "out-of-catalog"
+    ],
+    "incorrectDecisionRequires": [
+      "correctedStandardName"
+    ],
+    "completedDecisionRequires": [
+      "reviewer",
+      "reviewedAt"
+    ]
+  },
+  "items": [
+    {
+      "rawName": "TJU",
+      "standardName": "天津大学",
+      "rankBand": "Top 11-50",
+      "matchMethod": "alias",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "天津大学",
+          "rankBand": "Top 11-50",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 17,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-001",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "北京大学",
+      "standardName": "北京大学",
+      "rankBand": "Top 10",
+      "matchMethod": "exact",
+      "confidence": 1,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "北京大学",
+          "rankBand": "Top 10",
+          "confidence": 1
+        }
+      ],
+      "sourceCount": 11,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-002",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "武汉大学\n",
+      "standardName": "武汉大学",
+      "rankBand": "Top 10",
+      "matchMethod": "normalized",
+      "confidence": 0.98,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "武汉大学",
+          "rankBand": "Top 10",
+          "confidence": 0.98
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-003",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "BJUT &amp; BUPT",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "alias",
+      "confidence": 0.88,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "北京邮电大学",
+          "rankBand": "Top 51-100",
+          "confidence": 0.88
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-004",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "台湾台北大学",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "ambiguous",
+      "confidence": 0.6666666666666667,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "台湾中兴大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        },
+        {
+          "standardName": "台湾中央大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        },
+        {
+          "standardName": "台湾中山大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        },
+        {
+          "standardName": "台湾大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        },
+        {
+          "standardName": "台湾成功大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        }
+      ],
+      "sourceCount": 2,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-005",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "U Mich",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "unmatched",
+      "confidence": 0,
+      "reviewStatus": "needs-review",
+      "candidates": [],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-006",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "HARVARD",
+      "standardName": "Harvard University",
+      "rankBand": "Top 10",
+      "matchMethod": "alias",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "Harvard University",
+          "rankBand": "Top 10",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 57,
+      "resolver": "united-states",
+      "reviewId": "review-007",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Baylor University",
+      "standardName": "Baylor University",
+      "rankBand": "Top 51-100",
+      "matchMethod": "exact",
+      "confidence": 1,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "Baylor University",
+          "rankBand": "Top 51-100",
+          "confidence": 1
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-008",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Univerisity of Washington",
+      "standardName": "University of Washington",
+      "rankBand": "Top 31-50",
+      "matchMethod": "fuzzy",
+      "confidence": 0.9565217391304348,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "University of Washington",
+          "rankBand": "Top 31-50",
+          "confidence": 0.9565217391304348
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-009",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Indiana University Bloomington",
+      "standardName": "Indiana University--Bloomington",
+      "rankBand": "Top 51-100",
+      "matchMethod": "normalized",
+      "confidence": 0.98,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "Indiana University--Bloomington",
+          "rankBand": "Top 51-100",
+          "confidence": 0.98
+        }
+      ],
+      "sourceCount": 2,
+      "resolver": "united-states",
+      "reviewId": "review-010",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "ECE@Duke",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "alias",
+      "confidence": 0.88,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "Duke University",
+          "rankBand": "Top 10",
+          "confidence": 0.88
+        }
+      ],
+      "sourceCount": 5,
+      "resolver": "united-states",
+      "reviewId": "review-011",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Chicago University",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "ambiguous",
+      "confidence": 0.7647058823529411,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "Ohio University",
+          "rankBand": "Top 100+",
+          "confidence": 0.7647058823529411
+        },
+        {
+          "standardName": "Chapman University",
+          "rankBand": "Top 100+",
+          "confidence": 0.7058823529411764
+        },
+        {
+          "standardName": "Chatham University",
+          "rankBand": "Top 100+",
+          "confidence": 0.7058823529411764
+        },
+        {
+          "standardName": "Clark University",
+          "rankBand": "Top 100+",
+          "confidence": 0.7058823529411764
+        },
+        {
+          "standardName": "Gonzaga University",
+          "rankBand": "Top 51-100",
+          "confidence": 0.7058823529411764
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-012",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "CS@UMassAmerhst",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "unmatched",
+      "confidence": 0,
+      "reviewStatus": "needs-review",
+      "candidates": [],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-013",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "XJTU",
+      "standardName": "西安交通大学",
+      "rankBand": "Top 10",
+      "matchMethod": "alias",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "西安交通大学",
+          "rankBand": "Top 10",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 18,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-014",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "南京工业大学",
+      "standardName": "南京工业大学",
+      "rankBand": "Top 51-100",
+      "matchMethod": "exact",
+      "confidence": 1,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "南京工业大学",
+          "rankBand": "Top 51-100",
+          "confidence": 1
+        }
+      ],
+      "sourceCount": 3,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-015",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "北京师范大学-香港浸会大学 联合国际学院",
+      "standardName": "北京师范大学-香港浸会大学联合国际学院",
+      "rankBand": "Top 501+",
+      "matchMethod": "normalized",
+      "confidence": 0.98,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "北京师范大学-香港浸会大学联合国际学院",
+          "rankBand": "Top 501+",
+          "confidence": 0.98
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-016",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Wustl",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "ambiguous",
+      "confidence": 0.6,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "中国科学技术大学",
+          "rankBand": "Top 10",
+          "confidence": 0.6
+        },
+        {
+          "standardName": "华中科技大学",
+          "rankBand": "Top 10",
+          "confidence": 0.6
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-017",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "南开",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "unmatched",
+      "confidence": 0,
+      "reviewStatus": "needs-review",
+      "candidates": [],
+      "sourceCount": 4,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-018",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Brown",
+      "standardName": "Brown University",
+      "rankBand": "Top 11-20",
+      "matchMethod": "alias",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "Brown University",
+          "rankBand": "Top 11-20",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 32,
+      "resolver": "united-states",
+      "reviewId": "review-019",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "University of Pennsylvania",
+      "standardName": "University of Pennsylvania",
+      "rankBand": "Top 10",
+      "matchMethod": "exact",
+      "confidence": 1,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "University of Pennsylvania",
+          "rankBand": "Top 10",
+          "confidence": 1
+        }
+      ],
+      "sourceCount": 11,
+      "resolver": "united-states",
+      "reviewId": "review-020",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "Univerisity of Chicago",
+      "standardName": "University of Chicago",
+      "rankBand": "Top 11-20",
+      "matchMethod": "fuzzy",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "University of Chicago",
+          "rankBand": "Top 11-20",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-021",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "university of north carolina chapel hill",
+      "standardName": "University of North Carolina--Chapel Hill",
+      "rankBand": "Top 21-30",
+      "matchMethod": "normalized",
+      "confidence": 0.98,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "University of North Carolina--Chapel Hill",
+          "rankBand": "Top 21-30",
+          "confidence": 0.98
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-022",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "MSE@University of Delaware",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "alias",
+      "confidence": 0.88,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "University of Delaware",
+          "rankBand": "Top 51-100",
+          "confidence": 0.88
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-023",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "University Of Michigan",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "ambiguous",
+      "confidence": 0.8,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "University of Michigan--Flint",
+          "rankBand": "Top 100+",
+          "confidence": 0.8
+        },
+        {
+          "standardName": "University of Chicago",
+          "rankBand": "Top 11-20",
+          "confidence": 0.75
+        },
+        {
+          "standardName": "University of Miami",
+          "rankBand": "Top 51-100",
+          "confidence": 0.75
+        },
+        {
+          "standardName": "University of Washington",
+          "rankBand": "Top 31-50",
+          "confidence": 0.7272727272727273
+        },
+        {
+          "standardName": "University of Michigan--Ann Arbor",
+          "rankBand": "Top 21-30",
+          "confidence": 0.7142857142857143
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "united-states",
+      "reviewId": "review-024",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "SCU",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "unmatched",
+      "confidence": 0,
+      "reviewStatus": "needs-review",
+      "candidates": [],
+      "sourceCount": 26,
+      "resolver": "united-states",
+      "reviewId": "review-025",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "XMU",
+      "standardName": "厦门大学",
+      "rankBand": "Top 11-50",
+      "matchMethod": "alias",
+      "confidence": 0.95,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "厦门大学",
+          "rankBand": "Top 11-50",
+          "confidence": 0.95
+        }
+      ],
+      "sourceCount": 3,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-026",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "南昌大学",
+      "standardName": "南昌大学",
+      "rankBand": "Top 51-100",
+      "matchMethod": "exact",
+      "confidence": 1,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "南昌大学",
+          "rankBand": "Top 51-100",
+          "confidence": 1
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-027",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "华中科技大学\n",
+      "standardName": "华中科技大学",
+      "rankBand": "Top 10",
+      "matchMethod": "normalized",
+      "confidence": 0.98,
+      "reviewStatus": "matched",
+      "candidates": [
+        {
+          "standardName": "华中科技大学",
+          "rankBand": "Top 10",
+          "confidence": 0.98
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-028",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "University of Oregon",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "ambiguous",
+      "confidence": 0.7222222222222222,
+      "reviewStatus": "needs-review",
+      "candidates": [
+        {
+          "standardName": "济南大学",
+          "rankBand": "Top 101-200",
+          "confidence": 0.7222222222222222
+        },
+        {
+          "standardName": "澳门大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.6666666666666667
+        },
+        {
+          "standardName": "香港大学",
+          "rankBand": "Top 51-100",
+          "confidence": 0.6521739130434783
+        },
+        {
+          "standardName": "南华大学",
+          "rankBand": "Top 201-500",
+          "confidence": 0.6363636363636364
+        },
+        {
+          "standardName": "香港城市大学",
+          "rankBand": "Top 501+",
+          "confidence": 0.625
+        }
+      ],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-029",
+      "reviewDecision": null
+    },
+    {
+      "rawName": "EDUHK",
+      "standardName": null,
+      "rankBand": null,
+      "matchMethod": "unmatched",
+      "confidence": 0,
+      "reviewStatus": "needs-review",
+      "candidates": [],
+      "sourceCount": 1,
+      "resolver": "chinese-undergraduate",
+      "reviewId": "review-030",
+      "reviewDecision": null
+    }
+  ]
+}

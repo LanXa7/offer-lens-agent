@@ -3,7 +3,7 @@ export class BusinessError extends Error {
     readonly code: string,
     message: string,
   ) {
-    super(message);
-    this.name = new.target.name;
+    super(message)
+    this.name = new.target.name
   }
 }

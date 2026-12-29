@@ -1,4 +1,4 @@
-import { pino } from "pino";
+import { pino } from "pino"
 
 const transport =
   process.env.NODE_ENV === "production"
@@ -9,7 +9,7 @@ const transport =
           colorize: true,
           translateTime: "SYS:yyyy-mm-dd HH:mm:ss",
         },
-      });
+      })
 
 export const logger = pino(
   {
@@ -18,4 +18,4 @@ export const logger = pino(
       process.env.NODE_ENV === "production" ? { paths: ["parameters"], remove: true } : undefined,
   },
   transport,
-);
+)
