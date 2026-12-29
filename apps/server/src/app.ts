@@ -7,6 +7,7 @@ import { errorPlugin } from "./plugins/error";
 import { studentProfileModuleInstance } from "./modules/student-profile";
 import { modelConfigModule } from "./modules/model-config";
 import { admissionRiskModule } from "./modules/admission-risk";
+import { offerCardsModuleInstance } from "./modules/offer-cards";
 
 export const app = new Elysia()
   .use(
@@ -21,6 +22,7 @@ export const app = new Elysia()
   .use(authModule())
   .use(studentProfileModuleInstance)
   .use(modelConfigModule())
-  .use(admissionRiskModule());
+  .use(admissionRiskModule())
+  .use(offerCardsModuleInstance);
 
 export type App = typeof app;

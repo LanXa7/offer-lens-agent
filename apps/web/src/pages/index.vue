@@ -211,6 +211,7 @@ const verifyCode = useMutation({
 
 <template>
   <main class="hero min-h-screen px-6">
+    <RouterLink to="/offers" class="btn btn-primary">浏览历史 Offer</RouterLink>
     <section
       class="hero-content w-full max-w-5xl flex-col items-stretch gap-12 py-16 lg:flex-row lg:items-center lg:gap-20"
     >
