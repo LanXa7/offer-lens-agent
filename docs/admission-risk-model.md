@@ -2,9 +2,18 @@
 
 ## Reproduction
 
-Run `bun run --cwd apps/server model:train` from the repository root. The command reads only `data/derived/historical-applications.jsonl` and its manifest, leaves source and prepared artifacts intact, and writes versioned model inputs and outputs under `data/derived/admission-risk/`. Run `bun run --cwd apps/server model:serve` to start the internal scorer at `127.0.0.1:8091`. Set `MODEL_HOST`, `MODEL_PORT`, or `ADMISSION_RISK_SERVICE_URL` to adjust local deployment configuration.
+Install the locked Python environment from the repository root and use these direct commands when working with the model project:
 
-Python 3.9+ standard library is sufficient. The trainer uses deterministic batch logistic regression with fixed iteration and regularization settings. Re-running unchanged inputs produces byte-identical JSON outputs. The report records the prepared dataset version and SHA-256 of the JSONL input.
+```sh
+uv sync --locked
+uv run --project . python -m unittest discover -s apps/server/modeling/tests -v
+uv run --project . python apps/server/modeling/train.py
+uv run --project . python apps/server/modeling/service.py
+```
+
+The equivalent Bun entry points are `bun run --cwd apps/server model:test`, `bun run --cwd apps/server model:train`, and `bun run --cwd apps/server model:serve`. Each uses `uv run` with the root `pyproject.toml` and `uv.lock`. The trainer reads only `data/derived/historical-applications.jsonl` and its manifest, leaves source and prepared artifacts intact, and writes versioned model inputs and outputs under `data/derived/admission-risk/`. The scorer listens at `127.0.0.1:8091` by default. Set `MODEL_HOST`, `MODEL_PORT`, or `ADMISSION_RISK_SERVICE_URL` to adjust local deployment configuration.
+
+The project supports Python 3.9 and newer versions below 4.0. The model uses only the standard library, so runtime and development dependency groups are intentionally empty. The trainer uses deterministic batch logistic regression with fixed iteration and regularization settings. Re-running unchanged inputs produces byte-identical JSON outputs. The report records the prepared dataset version and SHA-256 of the JSONL input.
 
 ## Targets and validation
 

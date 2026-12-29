@@ -8,4 +8,4 @@ Set the normal server environment in .env.dev, apply the existing database migra
 
 The CLI prints one JSON line per tool event and a final JSON answer. Tool-start arguments redact score and credential fields. Tool results report bounded summaries and source names. Provider failures and model credentials are not printed. The case-search tool returns at most five structured records, and it does not return free-text background.
 
-Start the local scorer separately with bun run --cwd apps/server model:serve. When the scorer is unavailable, its tool returns a historical-statistics fallback. Advisor requests have a 40-second default timeout, after which the caller can retry.
+Install the Python model environment from the repository root with `uv sync --locked`, then start the local scorer separately with `bun run --cwd apps/server model:serve`. When the scorer is unavailable, its tool returns a historical-statistics fallback. Advisor requests have a 40-second default timeout, after which the caller can retry.

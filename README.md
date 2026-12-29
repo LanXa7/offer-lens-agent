@@ -13,7 +13,7 @@
 
 ## 本地准备
 
-要求 Bun 1.4.5、Python 3.9+ 和 Docker Compose。PostgreSQL 使用 infra/compose.yaml。
+要求 Bun 1.4.5、uv 和 Python 3.9+。PostgreSQL 使用 infra/compose.yaml。
 
     bun install
     cp .env.example .env.dev
@@ -58,12 +58,17 @@
 
 ## Python admission-risk 服务
 
-Python 服务只使用标准库。训练读取已准备 JSONL，写入 data/derived/admission-risk/，并输出二分类与结果类别报告。Waiting 排除在监督标签之外，原始标签仍保留。模型验证未过 gate 或输入不受支持时会拒绝评分。
+从仓库根目录用 uv 按 `uv.lock` 创建 Python 环境。Python 模型项目只使用标准库，运行时和开发依赖均为空。
+
+    uv sync --locked
+    bun run --cwd apps/server model:test
+
+训练通过 uv 读取已准备 JSONL，写入 data/derived/admission-risk/，并输出二分类与结果类别报告。Waiting 排除在监督标签之外，原始标签仍保留。模型验证未过 gate 或输入不受支持时会拒绝评分。
 
     bun run --cwd apps/server model:train
     bun run --cwd apps/server model:serve
 
-model:serve 在独立终端运行。Elysia 连接失败时 Agent 回退到历史统计。当前评估数字和适用限制见 [docs/admission-risk-model.md](docs/admission-risk-model.md)。本次交接只检查了服务脚本和配置，未在 sandbox 中验证真实 socket bind。
+model:serve 在独立终端运行。Elysia 连接失败时 Agent 回退到历史统计。当前评估数字和适用限制见 [docs/admission-risk-model.md](docs/admission-risk-model.md)。
 
 ## 启动 server 和 web
 

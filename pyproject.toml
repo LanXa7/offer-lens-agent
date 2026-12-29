@@ -1,0 +1,12 @@
+[project]
+name = "offer-lens-modeling"
+version = "0.1.0"
+description = "Offline training and scoring service for Offer Lens admission-risk models"
+requires-python = ">=3.9,<4"
+dependencies = []
+
+[dependency-groups]
+dev = []
+
+[tool.uv]
+package = false
