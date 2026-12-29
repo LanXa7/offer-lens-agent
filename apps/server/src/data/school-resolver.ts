@@ -544,7 +544,7 @@ export async function prepareSchoolMappings(options: {
           "reviewer",
           "reviewedAt",
         ],
-        allowedValues: ["correct", "incorrect", "ambiguous"],
+        allowedValues: ["correct", "incorrect", "ambiguous", "out-of-catalog"],
         incorrectDecisionRequires: ["correctedStandardName"],
         completedDecisionRequires: ["reviewer", "reviewedAt"],
       },

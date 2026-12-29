@@ -12,7 +12,7 @@ import {
 const queue: SchoolReviewQueue = {
   requiredHumanReviews: 3,
   verifiedCount: 0,
-  decisionFormat: { allowedValues: ["correct", "incorrect", "ambiguous"] },
+  decisionFormat: { allowedValues: ["correct", "incorrect", "ambiguous", "out-of-catalog"] },
   items: [
     {
       reviewId: "review-001",
@@ -63,6 +63,16 @@ const queue: SchoolReviewQueue = {
         },
       ],
     },
+    {
+      reviewId: "review-004",
+      resolver: "chinese-undergraduate",
+      rawName: "University of Oregon",
+      standardName: null,
+      rankBand: null,
+      matchMethod: "unmatched",
+      confidence: 0,
+      candidates: [],
+    },
   ],
 };
 const header =
@@ -109,7 +119,7 @@ describe("school review decisions", () => {
     expect(template).toContain(
       '"California Institute of Technology (Top 10, 50%); University of California, Berkeley (Top 11-20, 50%)"',
     );
-    expect(template.split("\n")).toHaveLength(5);
+    expect(template.split("\n")).toHaveLength(6);
   });
 
   it("counts completed decisions using the queue and ignores edited context columns", () => {
@@ -132,12 +142,25 @@ describe("school review decisions", () => {
         "2026-12-29T10:01:00Z",
       ),
       decisionRow("review-003", "ambiguous", "", "", "Ada", "2026-12-29T10:02:00Z"),
+      decisionRow(
+        "review-004",
+        "out-of-catalog",
+        "",
+        "Foreign school outside the Soft科 list",
+        "Ada",
+        "2026-12-29T10:03:00Z",
+      ),
     ].join("\n");
 
     const report = validateSchoolReviewCsv(queue, csv, ["Massachusetts Institute of Technology"]);
 
-    expect(report).toMatchObject({ verifiedCount: 3, pendingCount: 0, invalidCount: 0 });
-    expect(report.decisionCounts).toEqual({ correct: 1, incorrect: 1, ambiguous: 1 });
+    expect(report).toMatchObject({ verifiedCount: 4, pendingCount: 0, invalidCount: 0 });
+    expect(report.decisionCounts).toEqual({
+      correct: 1,
+      incorrect: 1,
+      ambiguous: 1,
+      "out-of-catalog": 1,
+    });
   });
 
   it("rejects unknown decisions, invalid corrections, and missing reviewer timestamps", () => {
@@ -157,7 +180,7 @@ describe("school review decisions", () => {
 
     const report = validateSchoolReviewCsv(queue, csv, ["Massachusetts Institute of Technology"]);
 
-    expect(report).toMatchObject({ verifiedCount: 0, pendingCount: 3, invalidCount: 3 });
+    expect(report).toMatchObject({ verifiedCount: 0, pendingCount: 4, invalidCount: 3 });
     expect(report.errors).toHaveLength(4);
   });
 
@@ -167,7 +190,26 @@ describe("school review decisions", () => {
 
     const report = validateSchoolReviewCsv(queue, csv, ["Massachusetts Institute of Technology"]);
 
-    expect(report).toMatchObject({ verifiedCount: 0, pendingCount: 3, invalidCount: 1 });
+    expect(report).toMatchObject({ verifiedCount: 0, pendingCount: 4, invalidCount: 1 });
+  });
+
+  it("requires an out-of-catalog decision to leave correctedStandardName empty", () => {
+    const csv = [
+      header,
+      decisionRow(
+        "review-004",
+        "out-of-catalog",
+        "Massachusetts Institute of Technology",
+        "Outside Soft科 catalog",
+        "Ada",
+        "2026-12-29T10:04:00Z",
+      ),
+    ].join("\n");
+
+    const report = validateSchoolReviewCsv(queue, csv, ["Massachusetts Institute of Technology"]);
+
+    expect(report).toMatchObject({ verifiedCount: 0, pendingCount: 4, invalidCount: 1 });
+    expect(report.errors[0]?.message).toContain("out-of-catalog");
   });
 
   it("migrates an existing decision CSV while preserving reviewer-entered values", async () => {

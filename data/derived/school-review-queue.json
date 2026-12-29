@@ -13,7 +13,8 @@
     "allowedValues": [
       "correct",
       "incorrect",
-      "ambiguous"
+      "ambiguous",
+      "out-of-catalog"
     ],
     "incorrectDecisionRequires": [
       "correctedStandardName"
