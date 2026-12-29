@@ -1,7 +1,7 @@
-import { type } from "arktype";
-import type { UnwrapSchema } from "elysia";
+import { type } from "arktype"
+import type { UnwrapSchema } from "elysia"
 
-const optionalFilter = "string | null = null";
+const optionalFilter = "string | null = null"
 
 export const offerCardsModels = {
   search: type({
@@ -15,8 +15,8 @@ export const offerCardsModels = {
     pageIndex: "string | null = null",
     pageSize: "string | null = null",
   }),
-};
+}
 
 export type OfferCardsInput = {
-  [K in keyof typeof offerCardsModels]: UnwrapSchema<(typeof offerCardsModels)[K]>;
-};
+  [K in keyof typeof offerCardsModels]: UnwrapSchema<(typeof offerCardsModels)[K]>
+}
