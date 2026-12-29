@@ -1,32 +1,26 @@
-import { Elysia } from "elysia";
-import { AuthError } from "../../error";
-import { errorPlugin } from "../../plugins/error";
-import { userContext } from "../../plugins/user-context";
-import type { UserContext } from "../../plugins/user-context";
-import { StudentProfileModel, type StudentProfileModel as StudentProfileInput } from "./model";
-import { StudentProfileBusinessService } from "./service";
+import { Elysia } from "elysia"
+import { AuthError } from "../../error"
+import { errorPlugin } from "../../plugins/error"
+import { userContext } from "../../plugins/user-context"
+import type { UserContext } from "../../plugins/user-context"
+import { StudentProfileModel, type StudentProfileModel as StudentProfileInput } from "./model"
+import { StudentProfileBusinessService } from "./service"
 
 function requireAccount(accountId: string | undefined) {
   if (!accountId) {
-    throw new AuthError("请先登录后再管理学生资料", 401, "AUTH_REQUIRED");
+    throw new AuthError("请先登录后再管理学生资料", 401, "AUTH_REQUIRED")
   }
-  return accountId;
+  return accountId
 }
 
-export function studentProfileModule(legacyRepository?: {
-  getProfile: typeof StudentProfileBusinessService.getProfile;
-  updateProfile: typeof StudentProfileBusinessService.updateProfile;
-  listApplications: typeof StudentProfileBusinessService.listApplications;
-  createApplication: typeof StudentProfileBusinessService.createApplication;
-  updateApplication: typeof StudentProfileBusinessService.updateApplication;
-  deleteApplication: typeof StudentProfileBusinessService.deleteApplication;
-}) {
-  const service = legacyRepository ?? StudentProfileBusinessService;
+export function studentProfileModule() {
   return new Elysia({ prefix: "/student-profile" })
     .use(errorPlugin())
     .use(userContext())
     .model(StudentProfileModel)
-    .get("/", ({ userContext }) => service.getProfile(requireAccount(userContext?.accountId)))
+    .get("/", ({ userContext }) =>
+      StudentProfileBusinessService.getProfile(requireAccount(userContext?.accountId)),
+    )
     .patch(
       "/",
       { body: "updateProfile" },
@@ -34,16 +28,16 @@ export function studentProfileModule(legacyRepository?: {
         userContext,
         body,
       }: {
-        userContext: UserContext;
-        body: StudentProfileInput["updateProfile"];
+        userContext: UserContext
+        body: StudentProfileInput["updateProfile"]
       }) =>
-        service.updateProfile(
+        StudentProfileBusinessService.updateProfile(
           requireAccount(userContext?.accountId),
           body as StudentProfileInput["updateProfile"],
         ),
     )
     .get("/applications", ({ userContext }) =>
-      service.listApplications(requireAccount(userContext?.accountId)),
+      StudentProfileBusinessService.listApplications(requireAccount(userContext?.accountId)),
     )
     .post(
       "/applications",
@@ -52,10 +46,10 @@ export function studentProfileModule(legacyRepository?: {
         userContext,
         body,
       }: {
-        userContext: UserContext;
-        body: StudentProfileInput["createApplication"];
+        userContext: UserContext
+        body: StudentProfileInput["createApplication"]
       }) =>
-        service.createApplication(
+        StudentProfileBusinessService.createApplication(
           requireAccount(userContext?.accountId),
           body as StudentProfileInput["createApplication"],
         ),
@@ -69,21 +63,21 @@ export function studentProfileModule(legacyRepository?: {
         body,
         set,
       }: {
-        userContext: UserContext;
-        params: { applicationId: string };
-        body: StudentProfileInput["updateApplication"];
-        set: { status?: number | string };
+        userContext: UserContext
+        params: { applicationId: string }
+        body: StudentProfileInput["updateApplication"]
+        set: { status?: number | string }
       }) => {
-        const application = await service.updateApplication(
+        const application = await StudentProfileBusinessService.updateApplication(
           requireAccount(userContext?.accountId),
           params.applicationId,
           body as StudentProfileInput["updateApplication"],
-        );
+        )
         if (!application) {
-          set.status = 404;
-          return { error: "Application not found" };
+          set.status = 404
+          return { error: "Application not found" }
         }
-        return application;
+        return application
       },
     )
     .delete(
@@ -93,21 +87,21 @@ export function studentProfileModule(legacyRepository?: {
         params,
         set,
       }: {
-        userContext: UserContext;
-        params: { applicationId: string };
-        set: { status?: number | string };
+        userContext: UserContext
+        params: { applicationId: string }
+        set: { status?: number | string }
       }) => {
-        const removed = await service.deleteApplication(
+        const removed = await StudentProfileBusinessService.deleteApplication(
           requireAccount(userContext?.accountId),
           params.applicationId,
-        );
+        )
         if (!removed) {
-          set.status = 404;
-          return { error: "Application not found" };
+          set.status = 404
+          return { error: "Application not found" }
         }
-        return { removed: true as const };
+        return { removed: true as const }
       },
-    );
+    )
 }
 
-export const studentProfileModuleInstance = studentProfileModule();
+export const studentProfileModuleInstance = studentProfileModule()

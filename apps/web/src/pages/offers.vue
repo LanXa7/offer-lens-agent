@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useQuery } from "@tanstack/vue-query";
-import { eden } from "../api/eden";
-import type { OfferCard } from "../../../server/src/modules/offer-cards/service";
+import { computed, ref } from "vue"
+import { useQuery } from "@tanstack/vue-query"
+import { eden } from "../api/eden"
+import type { OfferCard } from "../../../server/src/modules/offer-cards/service"
 
 type OfferSearchResponse = {
-  items: OfferCard[];
-  total: number;
-  page: number;
-  pageSize: number;
-  coverage: { admissionYears: string[]; resultCounts: Record<string, number> };
-};
+  items: OfferCard[]
+  total: number
+  pageIndex: number
+  pageSize: number
+  coverage: { admissionYears: string[]; resultCounts: Record<string, number> }
+}
 
-const search = ref("");
-const school = ref("");
-const program = ref("");
-const degree = ref("");
-const major = ref("");
-const admissionYear = ref("");
-const result = ref("");
-const page = ref(1);
-const pageSize = 12;
-const selectedId = ref<string>();
+const search = ref("")
+const school = ref("")
+const program = ref("")
+const degree = ref("")
+const major = ref("")
+const admissionYear = ref("")
+const result = ref("")
+const pageIndex = ref(0)
+const pageSize = 12
+const selectedId = ref<string>()
 
 const filters = computed(() => ({
   q: search.value || null,
@@ -31,29 +31,29 @@ const filters = computed(() => ({
   major: major.value || null,
   admissionYear: admissionYear.value || null,
   result: result.value || null,
-  page: String(page.value),
+  pageIndex: String(pageIndex.value),
   pageSize: String(pageSize),
-}));
+}))
 const offersQuery = useQuery({
   queryKey: ["offers", filters],
   queryFn: async () => {
-    const response = await eden.offers.get({ query: filters.value });
-    if (response.error) throw response.error;
-    return response.data as unknown as OfferSearchResponse;
+    const response = await eden.offers.get({ query: filters.value })
+    if (response.error) throw response.error
+    return response.data as unknown as OfferSearchResponse
   },
-});
+})
 const detailQuery = useQuery({
   queryKey: ["offer-detail", selectedId],
   enabled: computed(() => Boolean(selectedId.value)),
   queryFn: async () => {
-    const response = await eden.offers({ offerId: selectedId.value! }).get();
-    if (response.error) throw response.error;
-    return response.data as OfferCard;
+    const response = await eden.offers({ offerId: selectedId.value! }).get()
+    if (response.error) throw response.error
+    return response.data as OfferCard
   },
-});
+})
 const totalPages = computed(() =>
   Math.max(1, Math.ceil((offersQuery.data.value?.total ?? 0) / pageSize)),
-);
+)
 const visibleBackground = (background: Record<string, string | null>) =>
   Object.entries({
     本科院校档位: background.undergraduateSchoolRank,
@@ -66,10 +66,10 @@ const visibleBackground = (background: Record<string, string | null>) =>
     研究生院校档位: background.graduateSchoolRank,
     TOEFL: background.toefl,
     GRE: background.gre,
-  }).filter(([, value]) => Boolean(value?.trim()));
+  }).filter(([, value]) => Boolean(value?.trim()))
 
 function resetPage() {
-  page.value = 1;
+  pageIndex.value = 0
 }
 </script>
 
@@ -231,9 +231,15 @@ function resetPage() {
           <p class="mt-2 text-sm text-base-content/65">调整关键词或筛选条件后再试。</p>
         </section>
         <nav v-if="offersQuery.data.value.total" class="join flex justify-center" aria-label="分页">
-          <button class="btn join-item" :disabled="page <= 1" @click="page--">上一页</button
-          ><span class="btn join-item pointer-events-none">{{ page }} / {{ totalPages }}</span
-          ><button class="btn join-item" :disabled="page >= totalPages" @click="page++">
+          <button class="btn join-item" :disabled="pageIndex <= 0" @click="pageIndex--">
+            上一页</button
+          ><span class="btn join-item pointer-events-none"
+            >{{ pageIndex + 1 }} / {{ totalPages }}</span
+          ><button
+            class="btn join-item"
+            :disabled="pageIndex + 1 >= totalPages"
+            @click="pageIndex++"
+          >
             下一页
           </button>
         </nav>

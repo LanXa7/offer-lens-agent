@@ -12,7 +12,7 @@ export const offerCardsModels = {
     major: optionalFilter,
     admissionYear: optionalFilter,
     result: optionalFilter,
-    page: "string | null = null",
+    pageIndex: "string | null = null",
     pageSize: "string | null = null",
   }),
 };

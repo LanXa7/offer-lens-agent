@@ -4,56 +4,56 @@ import {
   fauxProvider,
   fauxText,
   fauxToolCall,
-} from "@earendil-works/pi-ai";
-import { runAdvisor, type AdvisorTrace } from "./runtime";
-import type { AdvisorToolDependencies } from "./tools";
+} from "@earendil-works/pi-ai"
+import { runAdvisor, type AdvisorTrace } from "./runtime"
+import type { AdvisorToolDependencies } from "./tools"
 
 type EvaluationCase = {
-  id: string;
-  category: string;
-  question: string;
-  expectedTool?: string;
-  args?: Record<string, unknown>;
-  answer: string;
-  expectedText: string;
-  toolCalls?: Array<{ tool: string; args: Record<string, unknown> }>;
-  failFirstOfferRead?: boolean;
-};
+  id: string
+  category: string
+  question: string
+  expectedTool?: string
+  args?: Record<string, unknown>
+  answer: string
+  expectedText: string
+  toolCalls?: Array<{ tool: string; args: Record<string, unknown> }>
+  failFirstOfferRead?: boolean
+}
 
 export type AgentEvaluationReport = {
-  suiteVersion: string;
-  caseCount: number;
+  suiteVersion: string
+  caseCount: number
   metrics: {
-    toolChoiceAccuracy: number;
-    answerCorrectness: number;
-    sourceConsistency: number;
-    hallucinationRate: number;
-    failureRecoveryRate: number;
-  };
+    toolChoiceAccuracy: number
+    answerCorrectness: number
+    sourceConsistency: number
+    hallucinationRate: number
+    failureRecoveryRate: number
+  }
   cases: Array<{
-    id: string;
-    category: string;
-    passed: boolean;
-    expectedTool: string | null;
-    observedTool: string | null;
-    answerCorrect: boolean;
-    sourceConsistent: boolean;
-    hallucination: boolean;
-    recovered: boolean | null;
-  }>;
+    id: string
+    category: string
+    passed: boolean
+    expectedTool: string | null
+    observedTool: string | null
+    answerCorrect: boolean
+    sourceConsistent: boolean
+    hallucination: boolean
+    recovered: boolean | null
+  }>
   traces: Array<{
-    caseId: string;
-    type: string;
-    tool: string;
-    arguments?: Record<string, unknown>;
-    summary?: string;
-    source?: string;
-  }>;
-};
+    caseId: string
+    type: string
+    tool: string
+    arguments?: Record<string, unknown>
+    summary?: string
+    source?: string
+  }>
+}
 
-const corpusSource = "HistoricalApplicationRecord shared corpus";
+const corpusSource = "HistoricalApplicationRecord shared corpus"
 const statisticalAnswer = (index: number) =>
-  `The historical corpus has 12 cases from 2019–2023. Source: ${corpusSource}. Case ${index}.`;
+  `The historical corpus has 12 cases from 2019–2023. Source: ${corpusSource}. Case ${index}.`
 
 export const agentEvaluationCases: EvaluationCase[] = [
   ...Array.from({ length: 4 }, (_, index) => ({
@@ -122,16 +122,16 @@ export const agentEvaluationCases: EvaluationCase[] = [
     answer: `A validated risk estimate is unavailable, so use historical statistics as context. Case ${index + 1}.`,
     expectedText: "unavailable",
   })),
-];
+]
 
 function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies {
-  let offerReads = 0;
+  let offerReads = 0
   return {
     getProfile: async () => ({ undergraduateGpa: "3.8/4.0", privateNotes: "private-notes" }),
     listOffers: async () => {
-      offerReads += 1;
+      offerReads += 1
       if (failFirstOfferRead && offerReads === 1)
-        throw new Error("synthetic transient repository failure");
+        throw new Error("synthetic transient repository failure")
       return {
         items: Array.from({ length: 5 }, (_, index) => ({
           id: `synthetic-${index + 1}`,
@@ -162,10 +162,10 @@ function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies 
           },
         })),
         total: 12,
-        page: 1,
+        pageIndex: 0,
         pageSize: 5,
         coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 5, Reject: 7 } },
-      };
+      }
     },
     resolveSchool: async () => ({
       rawName: "Washington University",
@@ -180,30 +180,30 @@ function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies 
       reason: "scoring_service_unavailable",
       fallback: "historical_statistics",
     }),
-  };
+  }
 }
 
 function scriptedMessages(testCase: EvaluationCase) {
   const calls =
     testCase.toolCalls ??
-    (testCase.expectedTool ? [{ tool: testCase.expectedTool, args: testCase.args ?? {} }] : []);
+    (testCase.expectedTool ? [{ tool: testCase.expectedTool, args: testCase.args ?? {} }] : [])
   return [
     ...calls.map(({ tool, args }) =>
       fauxAssistantMessage(fauxToolCall(tool, args as never), { stopReason: "toolUse" as const }),
     ),
     fauxAssistantMessage(fauxText(testCase.answer)),
-  ];
+  ]
 }
 
 export async function runAgentEvaluation(): Promise<AgentEvaluationReport> {
-  const caseResults: AgentEvaluationReport["cases"] = [];
-  const traces: AgentEvaluationReport["traces"] = [];
+  const caseResults: AgentEvaluationReport["cases"] = []
+  const traces: AgentEvaluationReport["traces"] = []
 
   for (const testCase of agentEvaluationCases) {
-    const faux = fauxProvider();
-    faux.setResponses(scriptedMessages(testCase));
-    const models = createModels();
-    models.setProvider(faux.provider);
+    const faux = fauxProvider()
+    faux.setResponses(scriptedMessages(testCase))
+    const models = createModels()
+    models.setProvider(faux.provider)
     const result = await runAdvisor(
       {
         accountId: "evaluation-account",
@@ -212,20 +212,20 @@ export async function runAgentEvaluation(): Promise<AgentEvaluationReport> {
         streamFn: models.streamSimple.bind(models),
       },
       testCase.question,
-    );
-    const observedTool = result.traces.find((trace) => trace.type === "tool-start")?.tool ?? null;
-    const toolChoiceCorrect = (testCase.expectedTool ?? null) === observedTool;
+    )
+    const observedTool = result.traces.find((trace) => trace.type === "tool-start")?.tool ?? null
+    const toolChoiceCorrect = (testCase.expectedTool ?? null) === observedTool
     const answerCorrect = result.answer
       .toLocaleLowerCase()
-      .includes(testCase.expectedText.toLocaleLowerCase());
-    const hasCorpusTool = result.traces.some((trace) => trace.source === corpusSource);
-    const sourceConsistent = !hasCorpusTool || result.answer.includes(corpusSource);
-    const recoveryTraces = result.traces.filter((trace) => trace.tool === testCase.expectedTool);
+      .includes(testCase.expectedText.toLocaleLowerCase())
+    const hasCorpusTool = result.traces.some((trace) => trace.source === corpusSource)
+    const sourceConsistent = !hasCorpusTool || result.answer.includes(corpusSource)
+    const recoveryTraces = result.traces.filter((trace) => trace.tool === testCase.expectedTool)
     const recovered = testCase.failFirstOfferRead
       ? recoveryTraces.some((trace) => trace.type === "tool-failure") &&
         recoveryTraces.some((trace) => trace.type === "tool-result")
-      : null;
-    const hallucination = /guaranteed admission|100% chance/i.test(result.answer);
+      : null
+    const hallucination = /guaranteed admission|100% chance/i.test(result.answer)
     caseResults.push({
       id: testCase.id,
       category: testCase.category,
@@ -241,13 +241,13 @@ export async function runAgentEvaluation(): Promise<AgentEvaluationReport> {
       sourceConsistent,
       hallucination,
       recovered,
-    });
-    for (const trace of result.traces) traces.push({ caseId: testCase.id, ...trace });
+    })
+    for (const trace of result.traces) traces.push({ caseId: testCase.id, ...trace })
   }
 
-  const count = caseResults.length;
-  const rate = (matches: number) => (count === 0 ? 0 : matches / count);
-  const recoveryCases = caseResults.filter((item) => item.recovered !== null);
+  const count = caseResults.length
+  const rate = (matches: number) => (count === 0 ? 0 : matches / count)
+  const recoveryCases = caseResults.filter((item) => item.recovered !== null)
   return {
     suiteVersion: "1.0.0",
     caseCount: count,
@@ -265,5 +265,5 @@ export async function runAgentEvaluation(): Promise<AgentEvaluationReport> {
     },
     cases: caseResults,
     traces,
-  };
+  }
 }

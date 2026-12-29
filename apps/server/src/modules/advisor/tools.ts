@@ -1,26 +1,24 @@
-import type { AgentTool } from "@earendil-works/pi-agent-core";
-import type { AdmissionRiskRequest } from "../admission-risk/model";
-import type { scoreAdmissionRisk } from "../admission-risk/service";
-import type { OfferSearch, OfferCardsResult } from "../offer-cards/service";
+import type { AgentTool } from "@earendil-works/pi-agent-core"
+import type { AdmissionRiskRequest } from "../admission-risk/model"
+import type { scoreAdmissionRisk } from "../admission-risk/service"
+import type { OfferSearch, OfferCardsResult } from "../offer-cards/service"
 
-type ToolResult = Awaited<ReturnType<AgentTool<any>["execute"]>>;
-type ReadOnlyTool = AgentTool<any> & { readOnly: true };
-type SchoolResolution = (name: string) => Promise<unknown> | unknown;
-type RiskScorer = (request: AdmissionRiskRequest) => ReturnType<typeof scoreAdmissionRisk>;
+type ToolResult = Awaited<ReturnType<AgentTool<any>["execute"]>>
+type ReadOnlyTool = AgentTool<any> & { readOnly: true }
+type SchoolResolution = (name: string) => Promise<unknown> | unknown
+type RiskScorer = (request: AdmissionRiskRequest) => ReturnType<typeof scoreAdmissionRisk>
 type ToolParameters = {
-  type: "object";
-  properties: Record<string, unknown>;
-  additionalProperties: false;
-};
+  type: "object"
+  properties: Record<string, unknown>
+  additionalProperties: false
+}
 
 export type AdvisorToolDependencies = {
-  getProfile?: (accountId: string) => Promise<Record<string, unknown>>;
-  listOffers?: (search: OfferSearch) => Promise<OfferCardsResult>;
-  profileRepository?: { getProfile(accountId: string): Promise<Record<string, unknown>> };
-  offerRepository?: { list(search: OfferSearch): Promise<OfferCardsResult> };
-  resolveSchool: SchoolResolution;
-  scoreRisk: RiskScorer;
-};
+  getProfile: (accountId: string) => Promise<Record<string, unknown>>
+  listOffers: (search: OfferSearch) => Promise<OfferCardsResult>
+  resolveSchool: SchoolResolution
+  scoreRisk: RiskScorer
+}
 
 const profileFields = [
   "undergraduateSchool",
@@ -35,14 +33,14 @@ const profileFields = [
   "targetDegree",
   "targetMajor",
   "targetAdmissionYear",
-] as const;
+] as const
 
 function jsonResult(value: unknown): ToolResult {
-  const text = JSON.stringify(value);
+  const text = JSON.stringify(value)
   return {
     content: [{ type: "text", text }],
     details: value as Record<string, unknown>,
-  };
+  }
 }
 
 function tool(definition: AgentTool<any>): ReadOnlyTool {
@@ -51,27 +49,27 @@ function tool(definition: AgentTool<any>): ReadOnlyTool {
     readOnly: true,
     execute: async (toolCallId, params, signal, onUpdate) => {
       try {
-        return await definition.execute(toolCallId, params, signal, onUpdate);
+        return await definition.execute(toolCallId, params, signal, onUpdate)
       } catch {
-        throw new Error("Tool request failed. Retry or continue with available evidence.");
+        throw new Error("Tool request failed. Retry or continue with available evidence.")
       }
     },
-  } as ReadOnlyTool;
+  } as ReadOnlyTool
 }
 
 function parameters(
   properties: Record<string, unknown> = {},
   required: string[] = [],
 ): ToolParameters & { required: string[] } {
-  return { type: "object", properties, required, additionalProperties: false };
+  return { type: "object", properties, required, additionalProperties: false }
 }
 
 export function createAdvisorTools(
   accountId: string,
   dependencies: AdvisorToolDependencies,
 ): ReadOnlyTool[] {
-  const getProfile = dependencies.getProfile ?? dependencies.profileRepository!.getProfile;
-  const listOffers = dependencies.listOffers ?? dependencies.offerRepository!.list;
+  const getProfile = dependencies.getProfile
+  const listOffers = dependencies.listOffers
   const getStudentProfile = tool({
     name: "get_student_profile",
     label: "Student profile",
@@ -79,20 +77,20 @@ export function createAdvisorTools(
       "Read the authenticated student's structured study profile and identify missing fields.",
     parameters: parameters(),
     execute: async () => {
-      const record = await getProfile(accountId);
+      const record = await getProfile(accountId)
       const profile = Object.fromEntries(
         profileFields.flatMap((field) =>
           typeof record[field] === "string" && record[field].trim() ? [[field, record[field]]] : [],
         ),
-      );
-      const missingFields = profileFields.filter((field) => !(field in profile));
+      )
+      const missingFields = profileFields.filter((field) => !(field in profile))
       return jsonResult({
         status: Object.keys(profile).length ? "available" : "missing",
         profile,
         missingFields,
-      });
+      })
     },
-  });
+  })
 
   const historicalStatistics = tool({
     name: "historical_statistics",
@@ -107,10 +105,10 @@ export function createAdvisorTools(
     execute: async (
       _id,
       params: {
-        school?: string;
-        degree?: string;
-        major?: string;
-        admissionYear?: string;
+        school?: string
+        degree?: string
+        major?: string
+        admissionYear?: string
       },
     ) => {
       const result = await listOffers({
@@ -118,9 +116,9 @@ export function createAdvisorTools(
         degree: params.degree,
         major: params.major,
         admissionYear: params.admissionYear,
-        page: 1,
+        pageIndex: 0,
         pageSize: 1,
-      });
+      })
       return jsonResult({
         status: result.total ? "available" : "empty",
         total: result.total,
@@ -128,9 +126,9 @@ export function createAdvisorTools(
         years: result.coverage.admissionYears,
         resultCounts: result.coverage.resultCounts,
         source: "HistoricalApplicationRecord shared corpus",
-      });
+      })
     },
-  });
+  })
 
   const searchHistoricalCases = tool({
     name: "search_historical_cases",
@@ -147,18 +145,18 @@ export function createAdvisorTools(
     execute: async (
       _id,
       params: {
-        school?: string;
-        degree?: string;
-        major?: string;
-        admissionYear?: string;
-        result?: string;
+        school?: string
+        degree?: string
+        major?: string
+        admissionYear?: string
+        result?: string
       },
     ) => {
       const result = await listOffers({
         ...params,
-        page: 1,
+        pageIndex: 0,
         pageSize: 5,
-      });
+      })
       const items = result.items.slice(0, 5).map((item) => ({
         id: item.id,
         school: item.school,
@@ -169,7 +167,7 @@ export function createAdvisorTools(
         result: item.result,
         background: item.background,
         schoolMapping: item.schoolMapping,
-      }));
+      }))
       return jsonResult({
         status: result.total ? "available" : "empty",
         total: result.total,
@@ -178,9 +176,9 @@ export function createAdvisorTools(
         filters: params,
         items,
         source: "HistoricalApplicationRecord shared corpus",
-      });
+      })
     },
-  });
+  })
 
   const resolveSchool = tool({
     name: "resolve_school",
@@ -192,7 +190,7 @@ export function createAdvisorTools(
     ),
     execute: async (_id, params: { schoolName: string }) =>
       jsonResult(await dependencies.resolveSchool(params.schoolName)),
-  });
+  })
 
   const scoreAdmissionRisk = tool({
     name: "score_admission_risk",
@@ -214,13 +212,13 @@ export function createAdvisorTools(
       ["school"],
     ),
     execute: async (_id, params: AdmissionRiskRequest["application"] & { school: string }) => {
-      const { school, ...application } = params;
+      const { school, ...application } = params
       const result = await dependencies.scoreRisk({
         application: { result_school_country: "美国", result_school_name: school, ...application },
-      });
-      return jsonResult({ ...result, source: "local admission scoring service" });
+      })
+      return jsonResult({ ...result, source: "local admission scoring service" })
     },
-  });
+  })
 
   return [
     getStudentProfile,
@@ -228,5 +226,5 @@ export function createAdvisorTools(
     searchHistoricalCases,
     resolveSchool,
     scoreAdmissionRisk,
-  ];
+  ]
 }

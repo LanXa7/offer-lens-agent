@@ -1,33 +1,43 @@
-import { Elysia } from "elysia";
-import { offerCardsModels } from "./model";
-import { OfferCardsBusinessService, type OfferSearch } from "./service";
+import { Elysia } from "elysia"
+import { offerCardsModels } from "./model"
+import { OfferCardsBusinessService, type OfferSearch } from "./service"
 
-type OfferCardsQuery = Omit<OfferSearch, "page" | "pageSize"> & {
-  page?: string | null;
-  pageSize?: string | null;
-};
+type OfferCardsQuery = Omit<OfferSearch, "pageIndex" | "pageSize"> & {
+  pageIndex?: string | null
+  pageSize?: string | null
+}
 
-export function offerCardsModule(legacyRepository?: import("./service").OfferCardsRepository) {
+function parsePageIndex(value: string | null | undefined): number {
+  if (!value?.trim()) return 0
+  const pageIndex = Number(value)
+  return Number.isFinite(pageIndex) ? Math.max(0, Math.floor(pageIndex)) : 0
+}
+
+function parsePageSize(value: string | null | undefined): number {
+  if (!value?.trim()) return 20
+  const pageSize = Number(value)
+  return Number.isFinite(pageSize) ? Math.max(1, Math.min(100, Math.floor(pageSize))) : 20
+}
+
+export function offerCardsModule() {
   return new Elysia({ prefix: "/offers" })
     .model(offerCardsModels)
     .get("/", { query: "search" }, ({ query }: { query: OfferCardsQuery }) =>
-      (legacyRepository?.list ?? OfferCardsBusinessService.list)({
+      OfferCardsBusinessService.list({
         ...query,
-        page: Math.max(1, Number(query.page) || 1),
-        pageSize: Math.max(1, Math.min(100, Number(query.pageSize) || 20)),
+        pageIndex: parsePageIndex(query.pageIndex),
+        pageSize: parsePageSize(query.pageSize),
       }),
     )
     .get("/:offerId", ({ params, set }) =>
-      (legacyRepository?.detail ?? OfferCardsBusinessService.detail)(params.offerId).then(
-        (offer) => {
-          if (!offer) {
-            set.status = 404;
-            return { error: "OfferCard not found" };
-          }
-          return offer;
-        },
-      ),
-    );
+      OfferCardsBusinessService.detail(params.offerId).then((offer) => {
+        if (!offer) {
+          set.status = 404
+          return { error: "OfferCard not found" }
+        }
+        return offer
+      }),
+    )
 }
 
-export const offerCardsModuleInstance = offerCardsModule();
+export const offerCardsModuleInstance = offerCardsModule()

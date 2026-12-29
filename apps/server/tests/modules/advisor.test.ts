@@ -1,20 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest"
 import {
   createModels,
   fauxAssistantMessage,
   fauxProvider,
   fauxText,
   fauxToolCall,
-} from "@earendil-works/pi-ai";
-import { createAdvisorTools } from "../../src/modules/advisor/tools";
-import { runAdvisor } from "../../src/modules/advisor/runtime";
-import { advisorModule } from "../../src/modules/advisor";
-import { Elysia } from "elysia";
+} from "@earendil-works/pi-ai"
+import { createAdvisorTools } from "../../src/modules/advisor/tools"
+import { runAdvisor } from "../../src/modules/advisor/runtime"
+import { advisorModule } from "../../src/modules/advisor"
+import { Elysia } from "elysia"
 
-type MockFunction = (...args: any[]) => any;
+type MockFunction = (...args: any[]) => any
 
 function mockFn<T extends MockFunction = MockFunction>(implementation?: T) {
-  return vi.fn<T>(implementation);
+  return vi.fn<T>(implementation)
 }
 
 describe("advisor read-only tools", () => {
@@ -28,20 +28,20 @@ describe("advisor read-only tools", () => {
       targetMajor: "Computer Science",
       targetAdmissionYear: "2027",
       privateNotes: "never expose this",
-    }));
+    }))
     const tools = createAdvisorTools("account-17", {
-      profileRepository: { getProfile },
-      offerRepository: { list: mockFn() },
+      getProfile,
+      listOffers: mockFn(),
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
-    });
+    })
 
-    const profileTool = tools.find((tool) => tool.name === "get_student_profile");
-    expect(profileTool).toBeDefined();
-    const result = await profileTool!.execute("call-1", {}, new AbortController().signal);
+    const profileTool = tools.find((tool) => tool.name === "get_student_profile")
+    expect(profileTool).toBeDefined()
+    const result = await profileTool!.execute("call-1", {}, new AbortController().signal)
 
-    expect(getProfile).toHaveBeenCalledWith("account-17");
-    const textContent = result.content.find((content) => content.type === "text");
+    expect(getProfile).toHaveBeenCalledWith("account-17")
+    const textContent = result.content.find((content) => content.type === "text")
     expect(textContent?.type === "text" ? JSON.parse(textContent.text) : null).toEqual({
       status: "available",
       profile: {
@@ -60,49 +60,49 @@ describe("advisor read-only tools", () => {
         "graduateGpa",
         "greTotal",
       ],
-    });
-    expect(JSON.stringify(result)).not.toContain("never expose this");
-    expect(tools.every((tool) => tool.readOnly === true)).toBe(true);
-  });
+    })
+    expect(JSON.stringify(result)).not.toContain("never expose this")
+    expect(tools.every((tool) => tool.readOnly === true)).toBe(true)
+  })
 
   it("reports full-corpus result counts while fetching only one summary row", async () => {
     const list = mockFn(async () => ({
       items: [],
       total: 2,
-      page: 1,
+      pageIndex: 0,
       pageSize: 1,
       coverage: { admissionYears: ["2022", "2023"], resultCounts: { Admit: 1, Reject: 1 } },
-    }));
+    }))
     const tools = createAdvisorTools("account-17", {
-      profileRepository: { getProfile: mockFn() },
-      offerRepository: { list },
+      getProfile: mockFn(),
+      listOffers: list,
       resolveSchool: mockFn(async () => ({ reviewStatus: "needs-review", candidates: [] })),
       scoreRisk: mockFn(),
-    });
+    })
 
-    const statisticsTool = tools.find((tool) => tool.name === "historical_statistics")!;
+    const statisticsTool = tools.find((tool) => tool.name === "historical_statistics")!
     const result = await statisticsTool.execute(
       "call-2",
       { school: "Example University", degree: "MS" },
       new AbortController().signal,
-    );
-    const content = result.content.find((item) => item.type === "text");
+    )
+    const content = result.content.find((item) => item.type === "text")
 
     expect(list).toHaveBeenCalledWith({
       school: "Example University",
       degree: "MS",
       major: undefined,
       admissionYear: undefined,
-      page: 1,
+      pageIndex: 0,
       pageSize: 1,
-    });
+    })
     expect(content?.type === "text" ? JSON.parse(content.text) : null).toMatchObject({
       status: "available",
       total: 2,
       resultCounts: { Admit: 1, Reject: 1 },
       source: "HistoricalApplicationRecord shared corpus",
-    });
-  });
+    })
+  })
 
   it("caps historical case output at five structured records", async () => {
     const records = Array.from({ length: 5 }, (_, index) => ({
@@ -132,36 +132,36 @@ describe("advisor read-only tools", () => {
         standardName: "Example University",
         confidence: 1,
       },
-    }));
+    }))
     const list = mockFn(async () => ({
       items: records,
       total: 19,
-      page: 1,
+      pageIndex: 0,
       pageSize: 5,
       coverage: { admissionYears: ["2023"], resultCounts: { Admit: 19 } },
-    }));
+    }))
     const tools = createAdvisorTools("account-17", {
-      profileRepository: { getProfile: mockFn() },
-      offerRepository: { list },
+      getProfile: mockFn(),
+      listOffers: list,
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
-    });
-    const casesTool = tools.find((tool) => tool.name === "search_historical_cases")!;
+    })
+    const casesTool = tools.find((tool) => tool.name === "search_historical_cases")!
     const result = await casesTool.execute(
       "call-5",
       { school: "Example University" },
       new AbortController().signal,
-    );
-    const content = result.content.find((item) => item.type === "text");
+    )
+    const content = result.content.find((item) => item.type === "text")
 
-    expect(list).toHaveBeenCalledWith({ school: "Example University", page: 1, pageSize: 5 });
+    expect(list).toHaveBeenCalledWith({ school: "Example University", pageIndex: 0, pageSize: 5 })
     expect(content?.type === "text" ? JSON.parse(content.text) : null).toMatchObject({
       total: 19,
       returned: 5,
       truncated: true,
       source: "HistoricalApplicationRecord shared corpus",
-    });
-  });
+    })
+  })
 
   it("keeps ambiguous school results explicit and returns scorer fallback", async () => {
     const ambiguous = {
@@ -171,63 +171,61 @@ describe("advisor read-only tools", () => {
       matchMethod: "ambiguous",
       confidence: 0.5,
       candidates: [{ standardName: "Washington University in St. Louis", confidence: 0.5 }],
-    };
+    }
     const tools = createAdvisorTools("account-17", {
-      profileRepository: { getProfile: mockFn() },
-      offerRepository: { list: mockFn() },
+      getProfile: mockFn(),
+      listOffers: mockFn(),
       resolveSchool: mockFn(() => ambiguous),
       scoreRisk: mockFn(async () => ({
         status: "unavailable" as const,
         reason: "scoring_service_unavailable" as const,
         fallback: "historical_statistics" as const,
       })),
-    });
-    const resolve = tools.find((tool) => tool.name === "resolve_school")!;
-    const score = tools.find((tool) => tool.name === "score_admission_risk")!;
+    })
+    const resolve = tools.find((tool) => tool.name === "resolve_school")!
+    const score = tools.find((tool) => tool.name === "score_admission_risk")!
 
     const resolution = await resolve.execute(
       "call-3",
       { schoolName: "Washington University" },
       new AbortController().signal,
-    );
+    )
     const estimate = await score.execute(
       "call-4",
       { school: "Example University", degree: "MS" },
       new AbortController().signal,
-    );
+    )
 
     expect(
       resolution.content.some((item) => item.type === "text" && item.text.includes("ambiguous")),
-    ).toBe(true);
+    ).toBe(true)
     expect(
       estimate.content.some(
         (item) => item.type === "text" && item.text.includes("historical_statistics"),
       ),
-    ).toBe(true);
-  });
+    ).toBe(true)
+  })
 
   it("replaces repository failures with a safe retry message", async () => {
     const tools = createAdvisorTools("account-17", {
-      profileRepository: {
-        getProfile: mockFn(async () => {
-          throw new Error("database rejected private password bytes");
-        }),
-      },
-      offerRepository: { list: mockFn() },
+      getProfile: mockFn(async () => {
+        throw new Error("database rejected private password bytes")
+      }),
+      listOffers: mockFn(),
       resolveSchool: mockFn(),
       scoreRisk: mockFn(),
-    });
-    const profileTool = tools.find((tool) => tool.name === "get_student_profile")!;
+    })
+    const profileTool = tools.find((tool) => tool.name === "get_student_profile")!
 
     await expect(
       profileTool.execute("call-failure", {}, new AbortController().signal),
-    ).rejects.toThrow("Tool request failed. Retry or continue with available evidence.");
-  });
+    ).rejects.toThrow("Tool request failed. Retry or continue with available evidence.")
+  })
 
   it("lets the pi Agent choose a historical tool and records its evidence trace", async () => {
-    const faux = fauxProvider();
-    const models = createModels();
-    models.setProvider(faux.provider);
+    const faux = fauxProvider()
+    const models = createModels()
+    models.setProvider(faux.provider)
     faux.setResponses([
       fauxAssistantMessage(
         fauxToolCall("historical_statistics", { school: "Example University" }),
@@ -236,21 +234,21 @@ describe("advisor read-only tools", () => {
         },
       ),
       fauxAssistantMessage(fauxText("The historical corpus has 12 cases from 2019–2023.")),
-    ]);
+    ])
     const list = mockFn(async () => ({
       items: [],
       total: 12,
-      page: 1,
+      pageIndex: 0,
       pageSize: 1,
       coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 4, Reject: 8 } },
-    }));
+    }))
 
     const result = await runAdvisor(
       {
         accountId: "account-17",
         dependencies: {
-          profileRepository: { getProfile: mockFn() },
-          offerRepository: { list },
+          getProfile: mockFn(),
+          listOffers: list,
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -258,10 +256,10 @@ describe("advisor read-only tools", () => {
         streamFn: models.streamSimple.bind(models),
       },
       "Compare Example University admissions using historical cases",
-    );
+    )
 
-    expect(list).toHaveBeenCalledOnce();
-    expect(result.answer).toContain("12 cases");
+    expect(list).toHaveBeenCalledOnce()
+    expect(result.answer).toContain("12 cases")
     expect(result.traces).toEqual([
       {
         type: "tool-start",
@@ -274,20 +272,20 @@ describe("advisor read-only tools", () => {
         summary: "available, 12 records, years 2019, 2023, outcomes Admit=4, Reject=8",
         source: "HistoricalApplicationRecord shared corpus",
       },
-    ]);
-  });
+    ])
+  })
 
   it("rejects unsupported requests before calling the model or tools", async () => {
-    const streamFn = mockFn();
-    const faux = fauxProvider();
-    const models = createModels();
-    models.setProvider(faux.provider);
+    const streamFn = mockFn()
+    const faux = fauxProvider()
+    const models = createModels()
+    models.setProvider(faux.provider)
     const result = await runAdvisor(
       {
         accountId: "account-17",
         dependencies: {
-          profileRepository: { getProfile: mockFn() },
-          offerRepository: { list: mockFn() },
+          getProfile: mockFn(),
+          listOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -295,24 +293,24 @@ describe("advisor read-only tools", () => {
         streamFn,
       },
       "Write me a recipe for dinner",
-    );
+    )
 
-    expect(result.status).toBe("out-of-scope");
-    expect(result.traces).toEqual([]);
-    expect(streamFn).not.toHaveBeenCalled();
-  });
+    expect(result.status).toBe("out-of-scope")
+    expect(result.traces).toEqual([])
+    expect(streamFn).not.toHaveBeenCalled()
+  })
 
   it("returns a retryable timeout result when the model stream stalls", async () => {
-    const faux = fauxProvider();
-    const models = createModels();
-    models.setProvider(faux.provider);
-    const pendingStream = mockFn(() => new Promise(() => {}));
+    const faux = fauxProvider()
+    const models = createModels()
+    models.setProvider(faux.provider)
+    const pendingStream = mockFn(() => new Promise(() => {}))
     const result = await runAdvisor(
       {
         accountId: "account-17",
         dependencies: {
-          profileRepository: { getProfile: mockFn() },
-          offerRepository: { list: mockFn() },
+          getProfile: mockFn(),
+          listOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -321,24 +319,24 @@ describe("advisor read-only tools", () => {
         timeoutMs: 5,
       },
       "Compare school admissions",
-    );
+    )
 
-    expect(result.status).toBe("timed-out");
-    expect(result.answer).toContain("Retry");
-  });
+    expect(result.status).toBe("timed-out")
+    expect(result.answer).toContain("Retry")
+  })
 
   it("returns an interrupted result when the request signal is aborted", async () => {
-    const faux = fauxProvider();
-    const models = createModels();
-    models.setProvider(faux.provider);
-    const controller = new AbortController();
-    controller.abort();
+    const faux = fauxProvider()
+    const models = createModels()
+    models.setProvider(faux.provider)
+    const controller = new AbortController()
+    controller.abort()
     const result = await runAdvisor(
       {
         accountId: "account-17",
         dependencies: {
-          profileRepository: { getProfile: mockFn() },
-          offerRepository: { list: mockFn() },
+          getProfile: mockFn(),
+          listOffers: mockFn(),
           resolveSchool: mockFn(),
           scoreRisk: mockFn(),
         },
@@ -347,12 +345,12 @@ describe("advisor read-only tools", () => {
         signal: controller.signal,
       },
       "Compare school admissions",
-    );
+    )
 
-    expect(result.status).toBe("cancelled");
-    expect(result.answer).toContain("stopped");
-  });
-});
+    expect(result.status).toBe("cancelled")
+    expect(result.answer).toContain("stopped")
+  })
+})
 
 describe("advisor API account scope", () => {
   it("requires login and passes the verified account id to the advisor", async () => {
@@ -360,8 +358,8 @@ describe("advisor API account scope", () => {
       answer: "Evidence-backed response",
       traces: [],
       status: "answered" as const,
-    }));
-    const app = new Elysia().use(advisorModule(ask));
+    }))
+    const app = new Elysia().use(advisorModule(ask))
 
     const unauthenticated = await app.handle(
       new Request("http://localhost/advisor/ask", {
@@ -369,27 +367,27 @@ describe("advisor API account scope", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question: "Compare school admissions" }),
       }),
-    );
-    expect(unauthenticated.status).toBe(401);
-    expect(ask).not.toHaveBeenCalled();
+    )
+    expect(unauthenticated.status).toBe(401)
+    expect(ask).not.toHaveBeenCalled()
 
     const signer = new Elysia()
       .use((await import("../../src/plugins/jwt")).jwtPlugin())
-      .get("/token", ({ jwt }) => jwt.sign({ sub: "account-22" }));
-    const token = await (await signer.handle(new Request("http://localhost/token"))).text();
+      .get("/token", ({ jwt }) => jwt.sign({ sub: "account-22" }))
+    const token = await (await signer.handle(new Request("http://localhost/token"))).text()
     const response = await app.handle(
       new Request("http://localhost/advisor/ask", {
         method: "POST",
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
         body: JSON.stringify({ question: "Compare school admissions" }),
       }),
-    );
+    )
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(200)
     expect(ask).toHaveBeenCalledWith(
       "account-22",
       "Compare school admissions",
       expect.any(AbortSignal),
-    );
-  });
-});
+    )
+  })
+})
