@@ -1,0 +1,39 @@
+{
+  "name": "@offer-lens/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "db:migrate:generate": "bun run src/db/migrate.ts generate",
+    "db:migrate:apply": "bun run src/db/migrate.ts apply",
+    "db:migrate:status": "bun run src/db/migrate.ts status",
+    "db:schema:print": "bun run src/db/migrate.ts print",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@babel/parser": "^8.1.9",
+    "@earendil-works/pi-agent-core": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "@elysia/cors": "rc",
+    "@elysia/openapi": "rc",
+    "@timondev/snowflakes": "1.0.4",
+    "@ts-grm/core": "^0.0.15",
+    "@ts-grm/sql": "^0.0.15",
+    "arktype": "3.0.11",
+    "elysia": "rc",
+    "pg": "8.23.1",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "latest",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

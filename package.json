@@ -1,0 +1,26 @@
+{
+  "name": "offer-lens-agent",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run dev:web",
+    "dev:server": "bun run --cwd apps/server dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "bun run --cwd apps/web build",
+    "typecheck": "bun run --cwd apps/server typecheck && bun run --cwd apps/web typecheck",
+    "test": "bun run --cwd apps/server test && bun run --cwd apps/web test",
+    "fmt": "oxfmt apps packages",
+    "fmt:check": "oxfmt apps packages --check",
+    "lint": "oxlint apps packages"
+  },
+  "devDependencies": {
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "typescript": "7.1.2"
+  },
+  "packageManager": "bun@1.4.5"
+}
