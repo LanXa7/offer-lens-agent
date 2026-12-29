@@ -1,0 +1,29 @@
+{
+  "datasetVersion": "a19c61896d6d81b46d9a04ea91afbbbb430e255e530c7611aee58381a1f54b5b",
+  "processingVersion": "1.0.0",
+  "recordCount": 9191,
+  "sourceFiles": [
+    {
+      "name": "application_details.json",
+      "sha256": "d665321b66ea99a07fb57cfcb7774fdaa6599f20c5a7e23f9538cc022feb3bac"
+    },
+    {
+      "name": "school_rank.json",
+      "sha256": "f3c8f114fb5dbc6c29b5a14bfa9c5f737b791b449a1a3d0d274931a362a32669"
+    },
+    {
+      "name": "软科总榜单.csv",
+      "sha256": "d8f2665e2f12b1d9286ce0fe803385215f862581ea438626e71f6c50b0696ca3"
+    }
+  ],
+  "artifacts": {
+    "historical-applications.jsonl": {
+      "sha256": "c9e7e9662eb78d46751159254b53e6f687a35596b7e20cc9eaf971d9c08110fa",
+      "containsFreeText": false
+    },
+    "audit-report.json": {
+      "sha256": "35a4e498946b82491321b5419d8fc78f35741b7636c09ac166fd06f55d0020d9",
+      "containsFreeText": false
+    }
+  }
+}
