@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [
-    "apps/web/src/typed-router.d.ts"
-  ]
+  "semi": true,
+  "jsdoc": {
+    "commentLineStrategy": "multiline"
+  },
+  "ignorePatterns": ["apps/web/src/typed-router.d.ts"]
 }

@@ -1,7 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { databaseStrategy, entityManager, sql } from "./index";
+import { spi } from "@ts-grm/core";
+import { entityManager, sql } from "./index";
 import { readEntityDescriptions, type EntityDescriptions } from "./model-documents";
+
+const databaseStrategy = (sql as typeof sql & { readonly strategy: spi.DatabaseStrategy }).strategy;
 
 async function modelFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -18,7 +21,7 @@ async function modelFiles(directory: string): Promise<string[]> {
 }
 
 function quoteIdentifier(identifier: string): string {
-  return `"${identifier.replaceAll('"', '""')}"`;
+  return '"' + identifier.replaceAll('"', "").toLowerCase() + '"';
 }
 
 export async function createSchemaWithComments() {
