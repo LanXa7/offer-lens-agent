@@ -1,15 +1,31 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export interface SchoolReviewQueue {
   requiredHumanReviews: number;
   verifiedCount: number;
   decisionFormat: { allowedValues: string[] };
-  items: Array<{ reviewId: string; standardName: string | null }>;
+  items: Array<{
+    reviewId: string;
+    resolver: string;
+    rawName: string;
+    standardName: string | null;
+    rankBand: string | null;
+    matchMethod: string;
+    confidence: number;
+    candidates: Array<{ standardName: string; rankBand: string; confidence: number }>;
+  }>;
 }
 
 export interface SchoolReviewDecision {
   reviewId: string;
+  resolver: string;
+  rawName: string;
+  proposedStandardName: string;
+  proposedRankBand: string;
+  matchMethod: string;
+  confidence: string;
+  candidateSummary: string;
   decision: string;
   correctedStandardName: string;
   notes: string;
@@ -18,6 +34,21 @@ export interface SchoolReviewDecision {
 }
 
 const columns = [
+  "reviewId",
+  "resolver",
+  "rawName",
+  "proposedStandardName",
+  "proposedRankBand",
+  "matchMethod",
+  "confidence",
+  "candidateSummary",
+  "decision",
+  "correctedStandardName",
+  "notes",
+  "reviewer",
+  "reviewedAt",
+] as const;
+const legacyColumns = [
   "reviewId",
   "decision",
   "correctedStandardName",
@@ -86,11 +117,42 @@ function escapeCsv(value: string): string {
   return /[\",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
-export function createSchoolReviewCsvTemplate(queue: SchoolReviewQueue): string {
+export function createSchoolReviewCsvTemplate(
+  queue: SchoolReviewQueue,
+  decisions = new Map<string, Partial<SchoolReviewDecision>>(),
+): string {
   const header = columns.join(",");
-  const rows = queue.items.map((item) =>
-    [item.reviewId, "", "", "", "", ""].map(escapeCsv).join(","),
-  );
+  const rows = queue.items.map((item) => {
+    const decision = decisions.get(item.reviewId);
+    const candidateSummary = item.candidates
+      .map(
+        (candidate) =>
+          candidate.standardName +
+          " (" +
+          candidate.rankBand +
+          ", " +
+          Math.round(candidate.confidence * 100) +
+          "%)",
+      )
+      .join("; ");
+    return [
+      item.reviewId,
+      item.resolver,
+      item.rawName,
+      item.standardName ?? "",
+      item.rankBand ?? "",
+      item.matchMethod,
+      String(item.confidence),
+      candidateSummary,
+      decision?.decision ?? "",
+      decision?.correctedStandardName ?? "",
+      decision?.notes ?? "",
+      decision?.reviewer ?? "",
+      decision?.reviewedAt ?? "",
+    ]
+      .map(escapeCsv)
+      .join(",");
+  });
   return `${[header, ...rows].join("\n")}\n`;
 }
 
@@ -176,13 +238,54 @@ export async function createReviewCsvIfMissing(queuePath: string): Promise<strin
   const csvPath = join(outputDirectory, "school-review-decisions.csv");
   const queue = JSON.parse(await readFile(queuePath, "utf8")) as SchoolReviewQueue;
   try {
+    const existingCsv = await readFile(csvPath, "utf8");
+    const rows = parseCsvRows(existingCsv.replace(/^\uFEFF/, "")).filter((row) =>
+      row.some((value) => value.trim() !== ""),
+    );
+    if (rows.length === 0) throw new Error("School review CSV is empty");
+    const header = rows.shift()!;
+    if (
+      header.length === columns.length &&
+      columns.every((column, index) => header[index] === column)
+    ) {
+      return csvPath;
+    }
+    if (
+      header.length !== legacyColumns.length ||
+      legacyColumns.some((column, index) => header[index] !== column)
+    ) {
+      throw new Error(
+        "School review CSV has an unsupported header. Restore the generated template before continuing.",
+      );
+    }
+    const queueIds = new Set(queue.items.map((item) => item.reviewId));
+    const decisions = new Map<string, Partial<SchoolReviewDecision>>();
+    for (const [index, values] of rows.entries()) {
+      if (values.length !== legacyColumns.length) {
+        throw new Error(
+          "Legacy school review CSV row " + (index + 2) + " has an unexpected field count",
+        );
+      }
+      const [reviewId, decision, correctedStandardName, notes, reviewer, reviewedAt] = values;
+      if (!queueIds.has(reviewId!))
+        throw new Error("Legacy school review CSV contains unknown review ID " + reviewId);
+      if (decisions.has(reviewId!))
+        throw new Error("Legacy school review CSV contains duplicate review ID " + reviewId);
+      decisions.set(reviewId!, { decision, correctedStandardName, notes, reviewer, reviewedAt });
+    }
+    const temporaryPath = csvPath + ".tmp";
+    await writeFile(temporaryPath, createSchoolReviewCsvTemplate(queue, decisions), {
+      encoding: "utf8",
+      mode: 0o600,
+    });
+    await rename(temporaryPath, csvPath);
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
     await writeFile(csvPath, createSchoolReviewCsvTemplate(queue), {
       encoding: "utf8",
       mode: 0o600,
       flag: "wx",
     });
-  } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
   }
   return csvPath;
 }
