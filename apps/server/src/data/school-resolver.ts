@@ -406,6 +406,32 @@ function parseCsvLine(line: string): string[] {
   return fields;
 }
 
+export async function loadSchoolStandardNames(
+  unitedStatesRankPath: string,
+  chineseRankPath: string,
+): Promise<string[]> {
+  const [unitedStatesRanks, chineseRankCsv] = await Promise.all([
+    readFile(unitedStatesRankPath, "utf8"),
+    readFile(chineseRankPath, "utf8"),
+  ]);
+  const unitedStatesNames = Object.keys(JSON.parse(unitedStatesRanks) as Record<string, string>);
+  const chineseRows = chineseRankCsv
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split(/\r?\n/)
+    .map(parseCsvLine);
+  const headers = chineseRows.shift() ?? [];
+  const nameIndex = headers.indexOf("学校名称");
+  if (nameIndex < 0)
+    throw new Error("Chinese university ranking CSV is missing the school name column");
+  return [
+    ...new Set([
+      ...unitedStatesNames,
+      ...chineseRows.flatMap((row) => (row[nameIndex] ? [row[nameIndex]!] : [])),
+    ]),
+  ];
+}
+
 export async function prepareSchoolMappings(options: {
   applicationPath: string;
   unitedStatesRankPath: string;
@@ -510,7 +536,17 @@ export async function prepareSchoolMappings(options: {
       requiredHumanReviews: 30,
       verifiedCount: 0,
       decisionFormat: {
-        fields: ["reviewId", "reviewDecision", "reviewedBy", "reviewedAt", "notes"],
+        fields: [
+          "reviewId",
+          "decision",
+          "correctedStandardName",
+          "notes",
+          "reviewer",
+          "reviewedAt",
+        ],
+        allowedValues: ["correct", "incorrect", "ambiguous"],
+        incorrectDecisionRequires: ["correctedStandardName"],
+        completedDecisionRequires: ["reviewer", "reviewedAt"],
       },
       items: reviewQueue,
     },
