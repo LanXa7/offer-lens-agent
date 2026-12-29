@@ -17,6 +17,7 @@
     "model:train": "python3 modeling/train.py",
     "model:serve": "python3 modeling/service.py",
     "agent:ask": "bun --env-file=../../.env.dev src/modules/advisor/cli.ts",
+    "agent:evaluate": "bun src/modules/advisor/evaluate-cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
