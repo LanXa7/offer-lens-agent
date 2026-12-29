@@ -4,7 +4,7 @@ import { errorPlugin } from "../../plugins/error";
 import { userContext } from "../../plugins/user-context";
 import type { UserContext } from "../../plugins/user-context";
 import { StudentProfileModel, type StudentProfileModel as StudentProfileInput } from "./model";
-import { studentProfileRepository, type StudentProfileRepository } from "./service";
+import { StudentProfileBusinessService } from "./service";
 
 function requireAccount(accountId: string | undefined) {
   if (!accountId) {
@@ -13,14 +13,20 @@ function requireAccount(accountId: string | undefined) {
   return accountId;
 }
 
-export function studentProfileModule(
-  repository: StudentProfileRepository = studentProfileRepository,
-) {
+export function studentProfileModule(legacyRepository?: {
+  getProfile: typeof StudentProfileBusinessService.getProfile;
+  updateProfile: typeof StudentProfileBusinessService.updateProfile;
+  listApplications: typeof StudentProfileBusinessService.listApplications;
+  createApplication: typeof StudentProfileBusinessService.createApplication;
+  updateApplication: typeof StudentProfileBusinessService.updateApplication;
+  deleteApplication: typeof StudentProfileBusinessService.deleteApplication;
+}) {
+  const service = legacyRepository ?? StudentProfileBusinessService;
   return new Elysia({ prefix: "/student-profile" })
     .use(errorPlugin())
     .use(userContext())
     .model(StudentProfileModel)
-    .get("/", ({ userContext }) => repository.getProfile(requireAccount(userContext?.accountId)))
+    .get("/", ({ userContext }) => service.getProfile(requireAccount(userContext?.accountId)))
     .patch(
       "/",
       { body: "updateProfile" },
@@ -31,13 +37,13 @@ export function studentProfileModule(
         userContext: UserContext;
         body: StudentProfileInput["updateProfile"];
       }) =>
-        repository.updateProfile(
+        service.updateProfile(
           requireAccount(userContext?.accountId),
           body as StudentProfileInput["updateProfile"],
         ),
     )
     .get("/applications", ({ userContext }) =>
-      repository.listApplications(requireAccount(userContext?.accountId)),
+      service.listApplications(requireAccount(userContext?.accountId)),
     )
     .post(
       "/applications",
@@ -49,7 +55,7 @@ export function studentProfileModule(
         userContext: UserContext;
         body: StudentProfileInput["createApplication"];
       }) =>
-        repository.createApplication(
+        service.createApplication(
           requireAccount(userContext?.accountId),
           body as StudentProfileInput["createApplication"],
         ),
@@ -68,7 +74,7 @@ export function studentProfileModule(
         body: StudentProfileInput["updateApplication"];
         set: { status?: number | string };
       }) => {
-        const application = await repository.updateApplication(
+        const application = await service.updateApplication(
           requireAccount(userContext?.accountId),
           params.applicationId,
           body as StudentProfileInput["updateApplication"],
@@ -91,7 +97,7 @@ export function studentProfileModule(
         params: { applicationId: string };
         set: { status?: number | string };
       }) => {
-        const removed = await repository.deleteApplication(
+        const removed = await service.deleteApplication(
           requireAccount(userContext?.accountId),
           params.applicationId,
         );

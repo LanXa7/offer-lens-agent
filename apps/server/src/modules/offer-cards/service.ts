@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { dto } from "@ts-grm/core";
 import { HistoricalApplicationRecord } from "../../model/historical-application-record";
+const getSql = async () => (await import("../../db")).sql;
 
 export type OfferCard = {
   id: string;
@@ -42,14 +44,15 @@ export type OfferSearch = {
   pageSize?: number;
 };
 
+export type OfferCardsResult = {
+  items: OfferCard[];
+  total: number;
+  page: number;
+  pageSize: number;
+  coverage: { admissionYears: string[]; resultCounts: Record<string, number> };
+};
 export type OfferCardsRepository = {
-  list(search: OfferSearch): Promise<{
-    items: OfferCard[];
-    total: number;
-    page: number;
-    pageSize: number;
-    coverage: { admissionYears: string[]; resultCounts: Record<string, number> };
-  }>;
+  list(search: OfferSearch): Promise<OfferCardsResult>;
   detail(id: string): Promise<OfferCard | null>;
 };
 
@@ -81,6 +84,10 @@ type Mapping = {
   confidence: number;
   reviewStatus: "matched" | "needs-review";
 };
+
+const historicalCardView = dto.view(HistoricalApplicationRecord, (record) => [
+  record.$allScalars.exclude("additionalBackgroundInfo"),
+]);
 
 function card(row: HistoricalRow, mappings: Map<string, Mapping>): OfferCard {
   const mapping = mappings.get(row.schoolName ?? "");
@@ -135,31 +142,12 @@ async function loadMappings(): Promise<Map<string, Mapping>> {
   }
 }
 
-export const offerCardsRepository: OfferCardsRepository = {
-  async list(search) {
-    const { sql } = await import("../../db");
+export class OfferCardsBusinessService {
+  static async list(search: OfferSearch): Promise<OfferCardsResult> {
+    const sql = await getSql();
     const rows = (await sql
       .createQuery(HistoricalApplicationRecord, (q, record) =>
-        q.select({
-          id: record.id,
-          applicationResult: record.applicationResult,
-          admissionYear: record.admissionYear,
-          admissionSemester: record.admissionSemester,
-          degree: record.degree,
-          major: record.major,
-          schoolName: record.schoolName,
-          undergraduateSchoolRank: record.undergraduateSchoolRank,
-          undergraduateSchoolName: record.undergraduateSchoolName,
-          undergraduateMajor: record.undergraduateMajor,
-          undergraduateGpaRank: record.undergraduateGpaRank,
-          graduateSchoolName: record.graduateSchoolName,
-          graduateMajor: record.graduateMajor,
-          graduateGpaRank: record.graduateGpaRank,
-          graduateSchoolRank: record.graduateSchoolRank,
-          specificProgramName: record.specificProgramName,
-          tIndividualTotal: record.tIndividualTotal,
-          gIndividualTotal: record.gIndividualTotal,
-        }),
+        q.select(record.fetch(historicalCardView)),
       )
       .fetchList()) as HistoricalRow[];
     const mappings = await loadMappings();
@@ -208,35 +196,17 @@ export const offerCardsRepository: OfferCardsRepository = {
       pageSize,
       coverage: { admissionYears: [...admissionYears].sort(), resultCounts },
     };
-  },
-  async detail(id) {
-    const { sql } = await import("../../db");
+  }
+
+  static async detail(id: string): Promise<OfferCard | null> {
+    const sql = await getSql();
     const rows = (await sql
       .createQuery(HistoricalApplicationRecord, (q, record) => {
         q.where(record.id.eq(id));
-        return q.select({
-          id: record.id,
-          applicationResult: record.applicationResult,
-          admissionYear: record.admissionYear,
-          admissionSemester: record.admissionSemester,
-          degree: record.degree,
-          major: record.major,
-          schoolName: record.schoolName,
-          undergraduateSchoolRank: record.undergraduateSchoolRank,
-          undergraduateSchoolName: record.undergraduateSchoolName,
-          undergraduateMajor: record.undergraduateMajor,
-          undergraduateGpaRank: record.undergraduateGpaRank,
-          graduateSchoolName: record.graduateSchoolName,
-          graduateMajor: record.graduateMajor,
-          graduateGpaRank: record.graduateGpaRank,
-          graduateSchoolRank: record.graduateSchoolRank,
-          specificProgramName: record.specificProgramName,
-          tIndividualTotal: record.tIndividualTotal,
-          gIndividualTotal: record.gIndividualTotal,
-        });
+        return q.select(record.fetch(historicalCardView));
       })
       .fetchList()) as HistoricalRow[];
     if (!rows[0]) return null;
     return card(rows[0], await loadMappings());
-  },
-};
+  }
+}

@@ -4,9 +4,9 @@ import { deepseekProvider } from "@earendil-works/pi-ai/providers/deepseek";
 import { scoreAdmissionRisk } from "../admission-risk/service";
 import { BusinessError } from "../../error/business-error";
 import { resolveUnitedStatesSchools, type SchoolMapping } from "../../data/school-resolver";
-import { modelConfigService } from "../model-config/service-instance";
-import { offerCardsRepository } from "../offer-cards/service";
-import { studentProfileRepository } from "../student-profile/service";
+import { ModelConfigBusinessService } from "../model-config/service";
+import { OfferCardsBusinessService } from "../offer-cards/service";
+import { StudentProfileBusinessService } from "../student-profile/service";
 import { runAdvisor, type AdvisorRunResult } from "./runtime";
 import type { AdvisorToolDependencies } from "./tools";
 
@@ -73,8 +73,8 @@ export async function resolveAgentSchool(name: string): Promise<unknown> {
 
 export function createAdvisorDependencies(): AdvisorToolDependencies {
   return {
-    profileRepository: studentProfileRepository,
-    offerRepository: offerCardsRepository,
+    getProfile: StudentProfileBusinessService.getProfile,
+    listOffers: OfferCardsBusinessService.list,
     resolveSchool: resolveAgentSchool,
     scoreRisk: scoreAdmissionRisk,
   };
@@ -85,7 +85,7 @@ export async function askConfiguredAdvisor(
   question: string,
   signal?: AbortSignal,
 ): Promise<AdvisorRunResult> {
-  const config = await modelConfigService.getRuntimeConfig(accountId);
+  const config = await ModelConfigBusinessService.getRuntimeConfig(accountId);
   if (!config) {
     throw new BusinessError("MODEL_CONFIG_MISSING", "请先保存模型服务配置，再使用 Agent");
   }

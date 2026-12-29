@@ -127,49 +127,45 @@ export const agentEvaluationCases: EvaluationCase[] = [
 function makeDependencies(failFirstOfferRead: boolean): AdvisorToolDependencies {
   let offerReads = 0;
   return {
-    profileRepository: {
-      getProfile: async () => ({ undergraduateGpa: "3.8/4.0", privateNotes: "private-notes" }),
-    },
-    offerRepository: {
-      list: async () => {
-        offerReads += 1;
-        if (failFirstOfferRead && offerReads === 1)
-          throw new Error("synthetic transient repository failure");
-        return {
-          items: Array.from({ length: 5 }, (_, index) => ({
-            id: `synthetic-${index + 1}`,
-            school: "Example University",
-            program: "MS Computer Science",
-            degree: "MS",
-            major: "Computer Science",
-            admissionYear: "2023",
-            admissionSemester: null,
-            result: "Admit",
-            background: {
-              undergraduateSchoolRank: null,
-              undergraduateSchool: null,
-              undergraduateMajor: null,
-              undergraduateGpa: "3.8/4.0",
-              graduateSchool: null,
-              graduateMajor: null,
-              graduateGpa: null,
-              graduateSchoolRank: null,
-              toefl: null,
-              gre: null,
-            },
-            schoolMapping: {
-              status: "matched",
-              method: "exact",
-              standardName: "Example University",
-              confidence: 1,
-            },
-          })),
-          total: 12,
-          page: 1,
-          pageSize: 5,
-          coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 5, Reject: 7 } },
-        };
-      },
+    getProfile: async () => ({ undergraduateGpa: "3.8/4.0", privateNotes: "private-notes" }),
+    listOffers: async () => {
+      offerReads += 1;
+      if (failFirstOfferRead && offerReads === 1)
+        throw new Error("synthetic transient repository failure");
+      return {
+        items: Array.from({ length: 5 }, (_, index) => ({
+          id: `synthetic-${index + 1}`,
+          school: "Example University",
+          program: "MS Computer Science",
+          degree: "MS",
+          major: "Computer Science",
+          admissionYear: "2023",
+          admissionSemester: null,
+          result: "Admit",
+          background: {
+            undergraduateSchoolRank: null,
+            undergraduateSchool: null,
+            undergraduateMajor: null,
+            undergraduateGpa: "3.8/4.0",
+            graduateSchool: null,
+            graduateMajor: null,
+            graduateGpa: null,
+            graduateSchoolRank: null,
+            toefl: null,
+            gre: null,
+          },
+          schoolMapping: {
+            status: "matched",
+            method: "exact",
+            standardName: "Example University",
+            confidence: 1,
+          },
+        })),
+        total: 12,
+        page: 1,
+        pageSize: 5,
+        coverage: { admissionYears: ["2019", "2023"], resultCounts: { Admit: 5, Reject: 7 } },
+      };
     },
     resolveSchool: async () => ({
       rawName: "Washington University",
@@ -229,7 +225,7 @@ export async function runAgentEvaluation(): Promise<AgentEvaluationReport> {
       ? recoveryTraces.some((trace) => trace.type === "tool-failure") &&
         recoveryTraces.some((trace) => trace.type === "tool-result")
       : null;
-    const hallucination = /guaranteed admission|100% chance/i.test(result.answer);
+    const hallucination = /guaranteed admission|100% chance/i.test(result.answer);
     caseResults.push({
       id: testCase.id,
       category: testCase.category,

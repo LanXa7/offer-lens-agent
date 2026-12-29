@@ -1,127 +1,122 @@
-import { dsl } from "@ts-grm/core";
+import { dsl, dto } from "@ts-grm/core";
 import { Application } from "../../model/application";
 import { ApplicantProfile } from "../../model/applicant-profile";
 import { nextId } from "../../shared/id";
 import type { StudentProfileModel } from "./model";
+const getSql = async () => (await import("../../db")).sql;
 
-const profileFields = [
-  "undergraduateSchool",
-  "undergraduateSchoolRank",
-  "undergraduateMajor",
-  "undergraduateGpa",
-  "graduateSchool",
-  "graduateMajor",
-  "graduateGpa",
-  "toeflTotal",
-  "greTotal",
-  "targetDegree",
-  "targetMajor",
-  "targetAdmissionYear",
-] as const;
+const profileView = dto.view(ApplicantProfile, (profile) => [
+  profile.id,
+  profile.undergraduateSchool,
+  profile.undergraduateSchoolRank,
+  profile.undergraduateMajor,
+  profile.undergraduateGpa,
+  profile.graduateSchool,
+  profile.graduateMajor,
+  profile.graduateGpa,
+  profile.toeflTotal,
+  profile.greTotal,
+  profile.targetDegree,
+  profile.targetMajor,
+  profile.targetAdmissionYear,
+]);
 
-const applicationFields = [
-  "schoolName",
-  "programName",
-  "degree",
-  "major",
-  "admissionYear",
-  "admissionSemester",
-  "result",
-] as const;
+const applicationView = dto.view(Application, (application) => [
+  application.id,
+  application.schoolName,
+  application.programName,
+  application.degree,
+  application.major,
+  application.admissionYear,
+  application.admissionSemester,
+  application.result,
+]);
 
 type ProfileInput = StudentProfileModel["updateProfile"];
 type ApplicationInput = StudentProfileModel["createApplication"];
 type ApplicationPatch = StudentProfileModel["updateApplication"];
 
-export type StudentProfileRepository = {
-  getProfile(accountId: string): Promise<Record<string, unknown>>;
-  updateProfile(accountId: string, input: ProfileInput): Promise<Record<string, unknown>>;
-  listApplications(accountId: string): Promise<Array<Record<string, unknown>>>;
-  createApplication(accountId: string, input: ApplicationInput): Promise<Record<string, unknown>>;
-  updateApplication(
-    accountId: string,
-    applicationId: string,
-    input: ApplicationPatch,
-  ): Promise<Record<string, unknown> | null>;
-  deleteApplication(accountId: string, applicationId: string): Promise<boolean>;
-};
+export class StudentProfileBusinessService {
+  private static async ensureProfile(accountId: string): Promise<string> {
+    const sql = await getSql();
+    await sql
+      .createInsert(ApplicantProfile, "id", "accountId")
+      .row(nextId(), accountId)
+      .onConflict("accountId")
+      .doNothing()
+      .execute();
+    const profile = await sql
+      .createQuery(ApplicantProfile, (q, item) => {
+        q.where(item.accountId.eq(accountId));
+        return q.select(item.id);
+      })
+      .fetchRequired();
+    return profile[0];
+  }
 
-async function ensureProfile(
-  sql: typeof import("../../db").sql,
-  accountId: string,
-): Promise<string> {
-  await sql
-    .createInsert(ApplicantProfile, "id", "accountId")
-    .row(nextId(), accountId)
-    .onConflict("accountId")
-    .doNothing()
-    .execute();
-  const profile = await sql
-    .createQuery(ApplicantProfile, (q, profile) => {
-      q.where(profile.accountId.eq(accountId));
-      return q.select(profile.id);
-    })
-    .fetchRequired();
-  return profile[0];
-}
+  static async getProfile(accountId: string) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
+    const row = await sql
+      .createQuery(ApplicantProfile, (q, profile) => {
+        q.where(profile.id.eq(profileId));
+        return q.select(profile.fetch(profileView));
+      })
+      .fetchRequired();
+    return { accountId, ...row };
+  }
 
-async function profileView(accountId: string) {
-  const { sql } = await import("../../db");
-  const profileId = await ensureProfile(sql, accountId);
-  const row = await sql
-    .createQuery(ApplicantProfile, (q, profile) => {
-      q.where(profile.id.eq(profileId));
-      return q.select({
-        id: profile.id,
-        ...Object.fromEntries(profileFields.map((field) => [field, profile[field]])),
-      });
-    })
-    .fetchRequired();
-  return { accountId, ...row };
-}
-
-async function getProfileId(accountId: string): Promise<string> {
-  const { sql } = await import("../../db");
-  return ensureProfile(sql, accountId);
-}
-
-export const studentProfileRepository: StudentProfileRepository = {
-  getProfile: profileView,
-
-  async updateProfile(accountId, input) {
-    const { sql } = await import("../../db");
-    const profileId = await ensureProfile(sql, accountId);
+  static async updateProfile(accountId: string, input: ProfileInput) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
     await sql
       .createUpdate(ApplicantProfile, (u, profile) => {
-        for (const field of profileFields) {
-          u.set(field, input[field]);
-        }
+        u.set("undergraduateSchool", input.undergraduateSchool);
+        u.set("undergraduateSchoolRank", input.undergraduateSchoolRank);
+        u.set("undergraduateMajor", input.undergraduateMajor);
+        u.set("undergraduateGpa", input.undergraduateGpa);
+        u.set("graduateSchool", input.graduateSchool);
+        u.set("graduateMajor", input.graduateMajor);
+        u.set("graduateGpa", input.graduateGpa);
+        u.set("toeflTotal", input.toeflTotal);
+        u.set("greTotal", input.greTotal);
+        u.set("targetDegree", input.targetDegree);
+        u.set("targetMajor", input.targetMajor);
+        u.set("targetAdmissionYear", input.targetAdmissionYear);
         u.where(profile.id.eq(profileId));
       })
       .execute();
-    return profileView(accountId);
-  },
+    return this.getProfile(accountId);
+  }
 
-  async listApplications(accountId) {
-    const { sql } = await import("../../db");
-    const profileId = await getProfileId(accountId);
+  static async listApplications(accountId: string) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
     return sql
       .createQuery(Application, (q, application) => {
         q.where(application.profileId.eq(profileId));
         q.orderBy(application.admissionYear.desc(), application.schoolName.asc());
-        return q.select({
-          id: application.id,
-          ...Object.fromEntries(applicationFields.map((field) => [field, application[field]])),
-        });
+        return q.select(application.fetch(applicationView));
       })
       .fetchList();
-  },
+  }
 
-  async createApplication(accountId, input) {
-    const { sql } = await import("../../db");
-    const profileId = await getProfileId(accountId);
+  static async createApplication(accountId: string, input: ApplicationInput) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
     const inserted = await sql
-      .createInsert(Application, "id", "profileId", ...applicationFields)
+      .createInsert(
+        Application,
+        "id",
+        "profileId",
+        "schoolName",
+        "programName",
+        "degree",
+        "major",
+        "admissionYear",
+        "admissionSemester",
+        "result",
+      )
       .row(
         nextId(),
         profileId,
@@ -136,46 +131,45 @@ export const studentProfileRepository: StudentProfileRepository = {
       .returning("id")
       .execute();
     return { id: inserted.rows[0], ...input };
-  },
+  }
 
-  async updateApplication(accountId, applicationId, input) {
-    const { sql } = await import("../../db");
-    const profileId = await getProfileId(accountId);
-    let matches = 0;
+  static async updateApplication(
+    accountId: string,
+    applicationId: string,
+    input: ApplicationPatch,
+  ) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
     const update = sql.createUpdate(Application, (u, application) => {
-      for (const field of applicationFields) {
-        if (field in input) {
-          u.set(field, input[field]);
-        }
-      }
+      if (input.schoolName !== undefined) u.set("schoolName", input.schoolName);
+      if (input.programName !== undefined) u.set("programName", input.programName);
+      if (input.degree !== undefined) u.set("degree", input.degree);
+      if (input.major !== undefined) u.set("major", input.major);
+      if (input.admissionYear !== undefined) u.set("admissionYear", input.admissionYear);
+      if (input.admissionSemester !== undefined)
+        u.set("admissionSemester", input.admissionSemester);
+      if (input.result !== undefined) u.set("result", input.result);
       u.where(application.id.eq(applicationId));
       u.where(application.profileId.eq(profileId));
     });
-    matches = (await update.execute()).affectedRowCount;
-    if (!matches) {
-      return null;
-    }
-    const row = await sql
+    if (!(await update.execute()).affectedRowCount) return null;
+    return sql
       .createQuery(Application, (q, application) => {
         q.where(application.id.eq(applicationId));
         q.where(application.profileId.eq(profileId));
-        return q.select({
-          id: application.id,
-          ...Object.fromEntries(applicationFields.map((field) => [field, application[field]])),
-        });
+        return q.select(application.fetch(applicationView));
       })
       .fetchOptional();
-    return row;
-  },
+  }
 
-  async deleteApplication(accountId, applicationId) {
-    const { sql } = await import("../../db");
-    const profileId = await getProfileId(accountId);
+  static async deleteApplication(accountId: string, applicationId: string) {
+    const sql = await getSql();
+    const profileId = await this.ensureProfile(accountId);
     const result = await sql
       .createDelete(Application, (application) => {
         return dsl.and(application.id.eq(applicationId), application.profileId.eq(profileId));
       })
       .execute();
     return result.affectedRowCount > 0;
-  },
-};
+  }
+}

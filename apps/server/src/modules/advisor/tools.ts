@@ -1,13 +1,10 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { AdmissionRiskRequest } from "../admission-risk/model";
 import type { scoreAdmissionRisk } from "../admission-risk/service";
-import type { StudentProfileRepository } from "../student-profile/service";
-import type { OfferCardsRepository } from "../offer-cards/service";
+import type { OfferSearch, OfferCardsResult } from "../offer-cards/service";
 
 type ToolResult = Awaited<ReturnType<AgentTool<any>["execute"]>>;
 type ReadOnlyTool = AgentTool<any> & { readOnly: true };
-type ProfileReader = Pick<StudentProfileRepository, "getProfile">;
-type OfferReader = Pick<OfferCardsRepository, "list">;
 type SchoolResolution = (name: string) => Promise<unknown> | unknown;
 type RiskScorer = (request: AdmissionRiskRequest) => ReturnType<typeof scoreAdmissionRisk>;
 type ToolParameters = {
@@ -17,8 +14,10 @@ type ToolParameters = {
 };
 
 export type AdvisorToolDependencies = {
-  profileRepository: ProfileReader;
-  offerRepository: OfferReader;
+  getProfile?: (accountId: string) => Promise<Record<string, unknown>>;
+  listOffers?: (search: OfferSearch) => Promise<OfferCardsResult>;
+  profileRepository?: { getProfile(accountId: string): Promise<Record<string, unknown>> };
+  offerRepository?: { list(search: OfferSearch): Promise<OfferCardsResult> };
   resolveSchool: SchoolResolution;
   scoreRisk: RiskScorer;
 };
@@ -71,6 +70,8 @@ export function createAdvisorTools(
   accountId: string,
   dependencies: AdvisorToolDependencies,
 ): ReadOnlyTool[] {
+  const getProfile = dependencies.getProfile ?? dependencies.profileRepository!.getProfile;
+  const listOffers = dependencies.listOffers ?? dependencies.offerRepository!.list;
   const getStudentProfile = tool({
     name: "get_student_profile",
     label: "Student profile",
@@ -78,7 +79,7 @@ export function createAdvisorTools(
       "Read the authenticated student's structured study profile and identify missing fields.",
     parameters: parameters(),
     execute: async () => {
-      const record = await dependencies.profileRepository.getProfile(accountId);
+      const record = await getProfile(accountId);
       const profile = Object.fromEntries(
         profileFields.flatMap((field) =>
           typeof record[field] === "string" && record[field].trim() ? [[field, record[field]]] : [],
@@ -112,7 +113,7 @@ export function createAdvisorTools(
         admissionYear?: string;
       },
     ) => {
-      const result = await dependencies.offerRepository.list({
+      const result = await listOffers({
         school: params.school,
         degree: params.degree,
         major: params.major,
@@ -153,7 +154,7 @@ export function createAdvisorTools(
         result?: string;
       },
     ) => {
-      const result = await dependencies.offerRepository.list({
+      const result = await listOffers({
         ...params,
         page: 1,
         pageSize: 5,
