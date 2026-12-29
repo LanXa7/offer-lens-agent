@@ -306,14 +306,16 @@ const verifyCode = useMutation({
           </p>
         </div>
       </section>
-
       <section v-else class="w-full space-y-6" aria-label="学生资料">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold">学生资料</h2>
             <p class="mt-1 text-sm text-base-content/65">{{ accountEmail }}</p>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" @click="logout">退出登录</button>
+          <div class="flex gap-2">
+            <RouterLink class="btn btn-ghost btn-sm" to="/settings">模型服务设置</RouterLink>
+            <button class="btn btn-outline btn-sm" type="button" @click="logout">退出登录</button>
+          </div>
         </div>
         <div
           v-if="profileQuery.isPending.value || applicationsQuery.isPending.value"
