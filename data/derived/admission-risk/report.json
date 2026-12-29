@@ -1,0 +1,269 @@
+{
+  "availabilityDecision": {
+    "maximumBrierScore": 0.25,
+    "minimumHoldoutRows": 100,
+    "minimumRocAuc": 0.55,
+    "reason": "Temporal holdout sample count, discrimination, and calibration gate",
+    "validatedForScoring": true
+  },
+  "datasetVersion": "a19c61896d6d81b46d9a04ea91afbbbb430e255e530c7611aee58381a1f54b5b",
+  "featureAudit": [
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "degree",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "major",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "school_name",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "result_school_country",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "undergraduate_school_rank",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "undergraduate_school_name",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "undergraduate_major",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "undergraduate_gpa_rank",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "graduate_school_name",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "graduate_major",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "graduate_gpa_rank",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "graduate_school_rank",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "specific_program_name",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "t_individual_total",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "g_individual_total",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    },
+    {
+      "availableAtPredictionTime": true,
+      "categoryHandling": "One-hot categories with training frequency below 10 mapped to all-zero unknown",
+      "field": "admission_semester",
+      "leakageCheck": "Application context available before outcome; outcome, record ID, and free text excluded",
+      "missingHandling": "Explicit __MISSING__ category"
+    }
+  ],
+  "imbalance": {
+    "handling": "Unweighted logistic loss; report prevalence, PR-AUC, and confusion matrix",
+    "positiveRate": 0.6887408568443051
+  },
+  "inputSha256": "c9e7e9662eb78d46751159254b53e6f687a35596b7e20cc9eaf971d9c08110fa",
+  "limitations": [
+    "Historical observational data is self-selected and does not represent all applicants.",
+    "Source outcome definitions are unclear, so all AD-prefixed labels and Offer are treated as admission for the binary comparison.",
+    "No usable prediction-time timestamp exists beyond admission year.",
+    "No group-level fairness or causal interpretation is claimed.",
+    "Unknown and rare categories do not receive learned category effects."
+  ],
+  "modelVersion": "admission-risk-logistic-v1",
+  "targetComparison": {
+    "anyAdmission": {
+      "counts": {
+        "AD小奖": 677,
+        "AD无奖": 4536,
+        "Offer": 919,
+        "Reject": 2790
+      },
+      "negativeLabels": [
+        "Reject"
+      ],
+      "positiveLabels": [
+        "Offer",
+        "AD-prefixed labels"
+      ],
+      "temporalHoldout": {
+        "metrics": {
+          "brierScore": 0.20999606351127795,
+          "calibrationBins": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "meanProbability": null,
+              "observedRate": null,
+              "upper": 0.2
+            },
+            {
+              "count": 0,
+              "lower": 0.2,
+              "meanProbability": null,
+              "observedRate": null,
+              "upper": 0.4
+            },
+            {
+              "count": 226,
+              "lower": 0.4,
+              "meanProbability": 0.5598810422900007,
+              "observedRate": 0.5575221238938053,
+              "upper": 0.6
+            },
+            {
+              "count": 1031,
+              "lower": 0.6,
+              "meanProbability": 0.6937189484439442,
+              "observedRate": 0.7022308438409312,
+              "upper": 0.8
+            },
+            {
+              "count": 9,
+              "lower": 0.8,
+              "meanProbability": 0.8056215962270269,
+              "observedRate": 1.0,
+              "upper": 1.0
+            }
+          ],
+          "confusionMatrixAt0_5": {
+            "fn": 0,
+            "fp": 406,
+            "tn": 1,
+            "tp": 859
+          },
+          "positiveRate": 0.6785150078988942,
+          "prAuc": 0.7745650146350248,
+          "rocAuc": 0.6247965607686213,
+          "rows": 1266
+        },
+        "testFromYear": 2023,
+        "trainRows": 7656,
+        "trainThroughYear": 2022
+      },
+      "waitingExcluded": 269
+    },
+    "resultCategory": {
+      "classCounts": {
+        "AD小奖": {
+          "count": 677,
+          "rate": 0.07587984756780991
+        },
+        "AD无奖": {
+          "count": 4536,
+          "rate": 0.5084061869535978
+        },
+        "Offer": {
+          "count": 919,
+          "rate": 0.1030038108047523
+        },
+        "Reject": {
+          "count": 2790,
+          "rate": 0.31271015467383995
+        }
+      },
+      "labels": [
+        "AD小奖",
+        "AD无奖",
+        "Offer",
+        "Reject"
+      ],
+      "temporalHoldout": {
+        "metrics": {
+          "accuracy": 0.5165876777251185,
+          "confusionMatrix": {
+            "AD小奖": {
+              "AD小奖": 0,
+              "AD无奖": 93,
+              "Offer": 3,
+              "Reject": 6
+            },
+            "AD无奖": {
+              "AD小奖": 0,
+              "AD无奖": 543,
+              "Offer": 3,
+              "Reject": 26
+            },
+            "Offer": {
+              "AD小奖": 0,
+              "AD无奖": 92,
+              "Offer": 54,
+              "Reject": 39
+            },
+            "Reject": {
+              "AD小奖": 0,
+              "AD无奖": 331,
+              "Offer": 19,
+              "Reject": 57
+            }
+          },
+          "rows": 1266
+        },
+        "trainRows": 7656
+      }
+    }
+  }
+}
