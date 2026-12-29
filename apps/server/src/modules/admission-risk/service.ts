@@ -16,11 +16,18 @@ export async function scoreAdmissionRisk(
     });
     if (!response.ok) throw new Error(`Scoring service returned ${response.status}`);
     const result = (await response.json()) as AdmissionRiskResponse;
-    if (result.status === "scored" && (result.admissionReferenceProbability < 0 || result.admissionReferenceProbability > 1)) {
+    if (
+      result.status === "scored" &&
+      (result.admissionReferenceProbability < 0 || result.admissionReferenceProbability > 1)
+    ) {
       throw new Error("Scoring service returned an invalid probability");
     }
     return result;
   } catch {
-    return { status: "unavailable", reason: "scoring_service_unavailable", fallback: "historical_statistics" };
+    return {
+      status: "unavailable",
+      reason: "scoring_service_unavailable",
+      fallback: "historical_statistics",
+    };
   }
 }

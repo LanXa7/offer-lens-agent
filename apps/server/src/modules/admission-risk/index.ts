@@ -10,7 +10,13 @@ export function admissionRiskModule() {
     .model(AdmissionRiskModel)
     .post(
       "/v1/score",
-      ({ body, userContext }: { body: AdmissionRiskRequest; userContext: { accountId: string } | null }) => {
+      ({
+        body,
+        userContext,
+      }: {
+        body: AdmissionRiskRequest;
+        userContext: { accountId: string } | null;
+      }) => {
         if (!userContext) throw new AuthError("请先登录", 401, "AUTH_REQUIRED");
         return scoreAdmissionRisk(body);
       },

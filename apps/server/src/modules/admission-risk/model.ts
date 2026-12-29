@@ -27,4 +27,8 @@ export type AdmissionRiskResponse =
       };
     }
   | { status: "refused"; modelVersion: string; reason: string }
-  | { status: "unavailable"; reason: "scoring_service_unavailable"; fallback: "historical_statistics" };
+  | {
+      status: "unavailable";
+      reason: "scoring_service_unavailable";
+      fallback: "historical_statistics";
+    };
