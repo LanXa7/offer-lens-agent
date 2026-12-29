@@ -16,6 +16,7 @@ export function modelConfigModule() {
     .get("/", ({ userContext }) => ModelConfigBusinessService.get(accountId({ userContext })))
     .put(
       "/",
+      { body: "replace" },
       ({
         userContext,
         body,
@@ -23,7 +24,6 @@ export function modelConfigModule() {
         userContext: { accountId: string } | null
         body: ModelConfigValues["replace"]
       }) => ModelConfigBusinessService.replace(accountId({ userContext }), body),
-      { body: "replace" },
     )
     .post("/test", ({ userContext }) => ModelConfigBusinessService.test(accountId({ userContext })))
     .delete("/", async ({ userContext }) => {

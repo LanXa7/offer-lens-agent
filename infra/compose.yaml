@@ -1,8 +1,10 @@
+name: offer-lens-agent-acceptance
+
 services:
   caddy:
-    image: caddy:2-alpine
+    image: caddy:latest
     ports:
-      - "8080:80"
+      - "8082:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
@@ -28,7 +30,7 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/offer_lens
       REDIS_URL: redis://redis:6379
       SERVER_PORT: 3000
-      WEB_ORIGIN: http://localhost:8080
+      WEB_ORIGIN: http://localhost:8082
       JWT_SECRET: acceptance-environment-secret-change-me
       MODEL_CONFIG_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
       NODE_ENV: development
@@ -41,7 +43,7 @@ services:
       - "3000"
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:latest
     environment:
       POSTGRES_DB: offer_lens
       POSTGRES_USER: postgres
@@ -57,7 +59,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:7-alpine
+    image: redis:latest
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 2s
