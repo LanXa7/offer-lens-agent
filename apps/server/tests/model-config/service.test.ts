@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { decryptApiKey, encryptApiKey } from "../../src/modules/model-config/service"
+
+vi.mock("../../src/db", () => ({ sql: {} }))
 
 const key = Buffer.alloc(32, 7).toString("base64")
 

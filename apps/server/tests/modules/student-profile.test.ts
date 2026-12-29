@@ -3,6 +3,8 @@ import { Elysia } from "elysia"
 import { studentProfileModule } from "../../src/modules/student-profile"
 import { StudentProfileBusinessService } from "../../src/modules/student-profile/service"
 
+vi.mock("../../src/db", () => ({ sql: {} }))
+
 const app = new Elysia().use(studentProfileModule())
 
 describe("student profile API", () => {

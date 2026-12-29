@@ -3,9 +3,15 @@ import { importHistoricalApplications } from "../../src/data/importer"
 
 describe("importHistoricalApplications", () => {
   it("upserts the batch and records its version in one transaction", async () => {
-    const query = vi.fn().mockResolvedValue({ rows: [] })
-    const release = vi.fn()
-    const pool = { connect: vi.fn().mockResolvedValue({ query, release }) }
+    type Query = (...args: unknown[]) => Promise<{ rows: unknown[] }>
+    const query = vi.fn<Query>(async () => ({ rows: [] }))
+    const release = vi.fn<() => void>()
+    const pool = {
+      connect: vi.fn<() => Promise<{ query: Query; release: () => void }>>(async () => ({
+        query,
+        release,
+      })),
+    }
     const result = await importHistoricalApplications(pool as never, "version-1", [
       { id: "17", application_result: "Waiting", admission_year: "2021" },
     ] as never)
@@ -21,9 +27,15 @@ describe("importHistoricalApplications", () => {
   })
 
   it("rolls back a batch containing an invalid record id", async () => {
-    const query = vi.fn().mockResolvedValue({ rows: [] })
-    const release = vi.fn()
-    const pool = { connect: vi.fn().mockResolvedValue({ query, release }) }
+    type Query = (...args: unknown[]) => Promise<{ rows: unknown[] }>
+    const query = vi.fn<Query>(async () => ({ rows: [] }))
+    const release = vi.fn<() => void>()
+    const pool = {
+      connect: vi.fn<() => Promise<{ query: Query; release: () => void }>>(async () => ({
+        query,
+        release,
+      })),
+    }
 
     await expect(
       importHistoricalApplications(pool as never, "version-1", [{ id: "not-a-number" }] as never),

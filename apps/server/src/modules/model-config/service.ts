@@ -1,9 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
 import { dto } from "@ts-grm/core"
+import { sql } from "../../db"
 import { AccountModelConfig } from "../../model/account"
 import { nextId } from "../../shared/id"
 import { BusinessError } from "../../error/business-error"
-const getSql = async () => (await import("../../db")).sql
 
 const providerUrl = "https://api.deepseek.com/chat/completions"
 const providerName = "deepseek" as const
@@ -142,12 +142,10 @@ export class ModelConfigBusinessService {
     return { ok: true, message: "模型服务连接成功" }
   }
   static async delete(accountId: string): Promise<void> {
-    const sql = await getSql()
     await sql.createDelete(AccountModelConfig, (config) => config.accountId.eq(accountId)).execute()
   }
 
   private static async find(accountId: string): Promise<StoredModelConfig | undefined> {
-    const sql = await getSql()
     return (
       (await sql
         .createQuery(AccountModelConfig, (q, config) => {
@@ -159,7 +157,6 @@ export class ModelConfigBusinessService {
   }
 
   private static async save(accountId: string, value: StoredModelConfig): Promise<void> {
-    const sql = await getSql()
     await sql
       .createInsert(
         AccountModelConfig,

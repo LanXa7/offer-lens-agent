@@ -127,7 +127,7 @@ onUnmounted(stop)
                 : 'bg-base-200'
             "
           >
-            <p class="whitespace-pre-wrap break-words text-sm leading-relaxed">
+            <p class="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
               {{ message.text }}
             </p>
             <p
@@ -178,13 +178,13 @@ onUnmounted(stop)
                       }}
                     </span>
                   </div>
-                  <p v-if="trace.arguments" class="mt-2 break-words text-base-content/70">
+                  <p v-if="trace.arguments" class="mt-2 wrap-break-word text-base-content/70">
                     参数：{{ JSON.stringify(trace.arguments) }}
                   </p>
-                  <p v-if="trace.summary" class="mt-1 break-words text-base-content/70">
+                  <p v-if="trace.summary" class="mt-1 wrap-break-word text-base-content/70">
                     {{ trace.summary }}
                   </p>
-                  <p v-if="trace.source" class="mt-1 break-words font-medium text-primary">
+                  <p v-if="trace.source" class="mt-1 wrap-break-word font-medium text-primary">
                     来源：{{ trace.source }}
                   </p>
                 </li>

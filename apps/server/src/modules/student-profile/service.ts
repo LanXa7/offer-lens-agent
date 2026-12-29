@@ -1,9 +1,9 @@
 import { dsl, dto } from "@ts-grm/core"
+import { sql } from "../../db"
 import { Application } from "../../model/application"
 import { ApplicantProfile } from "../../model/applicant-profile"
 import { nextId } from "../../shared/id"
 import type { StudentProfileModel } from "./model"
-const getSql = async () => (await import("../../db")).sql
 
 const profileView = dto.view(ApplicantProfile, (profile) => [
   profile.id,
@@ -38,7 +38,6 @@ type ApplicationPatch = StudentProfileModel["updateApplication"]
 
 export class StudentProfileBusinessService {
   private static async ensureProfile(accountId: string): Promise<string> {
-    const sql = await getSql()
     await sql
       .createInsert(ApplicantProfile, "id", "accountId")
       .row(nextId(), accountId)
@@ -55,7 +54,6 @@ export class StudentProfileBusinessService {
   }
 
   static async getProfile(accountId: string) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     const row = await sql
       .createQuery(ApplicantProfile, (q, profile) => {
@@ -67,7 +65,6 @@ export class StudentProfileBusinessService {
   }
 
   static async updateProfile(accountId: string, input: ProfileInput) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     await sql
       .createUpdate(ApplicantProfile, (u, profile) => {
@@ -90,7 +87,6 @@ export class StudentProfileBusinessService {
   }
 
   static async listApplications(accountId: string) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     return sql
       .createQuery(Application, (q, application) => {
@@ -102,7 +98,6 @@ export class StudentProfileBusinessService {
   }
 
   static async createApplication(accountId: string, input: ApplicationInput) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     const inserted = await sql
       .createInsert(
@@ -138,7 +133,6 @@ export class StudentProfileBusinessService {
     applicationId: string,
     input: ApplicationPatch,
   ) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     const update = sql.createUpdate(Application, (u, application) => {
       if (input.schoolName !== undefined) u.set("schoolName", input.schoolName)
@@ -162,7 +156,6 @@ export class StudentProfileBusinessService {
   }
 
   static async deleteApplication(accountId: string, applicationId: string) {
-    const sql = await getSql()
     const profileId = await this.ensureProfile(accountId)
     const result = await sql
       .createDelete(Application, (application) => {

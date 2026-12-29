@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises"
 import { dto, dsl } from "@ts-grm/core"
+import { sql } from "../../db"
 import { HistoricalApplicationRecord } from "../../model/historical-application-record"
-const getSql = async () => (await import("../../db")).sql
 
 export type OfferCard = {
   id: string
@@ -97,7 +97,7 @@ function contains(value: string | null | undefined): string | undefined {
   return normalizedValue ? normalizedValue : undefined
 }
 
-function createOfferQuery(sql: Awaited<ReturnType<typeof getSql>>, search: OfferSearch) {
+function createOfferQuery(search: OfferSearch) {
   return sql.createQuery(HistoricalApplicationRecord, (q, record) => {
     const query = contains(search.q)
     const school = contains(search.school)
@@ -176,12 +176,11 @@ async function loadMappings(): Promise<Map<string, Mapping>> {
 
 export class OfferCardsBusinessService {
   static async list(search: OfferSearch): Promise<OfferCardsResult> {
-    const sql = await getSql()
     const pageIndex = boundedPageIndex(search.pageIndex)
     const pageSize = boundedPageSize(search.pageSize)
     const [page, rows] = await Promise.all([
-      createOfferQuery(sql, search).fetchPage({ pageNo: pageIndex + 1, pageSize }),
-      createOfferQuery(sql, search).fetchList(),
+      createOfferQuery(search).fetchPage({ pageNo: pageIndex + 1, pageSize }),
+      createOfferQuery(search).fetchList(),
     ])
     const mappings = await loadMappings()
     const resultCounts: Record<string, number> = {}
@@ -201,7 +200,6 @@ export class OfferCardsBusinessService {
   }
 
   static async detail(id: string): Promise<OfferCard | null> {
-    const sql = await getSql()
     const row = (await sql
       .createQuery(HistoricalApplicationRecord, (q, record) => {
         q.where(record.id.eq(id))

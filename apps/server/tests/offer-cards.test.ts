@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { offerCardsModule } from "../src/modules/offer-cards"
 import { OfferCardsBusinessService } from "../src/modules/offer-cards/service"
 
+vi.mock("../src/db", () => ({ sql: {} }))
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("historical OfferCard API", () => {
