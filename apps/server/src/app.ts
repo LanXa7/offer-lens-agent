@@ -4,6 +4,7 @@ import { Elysia } from "elysia";
 import { loggerPlugin } from "./plugins/logger";
 import { authModule } from "./auth";
 import { errorPlugin } from "./plugins/error";
+import { studentProfileModuleInstance } from "./modules/student-profile";
 
 export const app = new Elysia()
   .use(
@@ -15,6 +16,7 @@ export const app = new Elysia()
   .use(openapi())
   .use(loggerPlugin())
   .use(errorPlugin())
-  .use(authModule());
+  .use(authModule())
+  .use(studentProfileModuleInstance);
 
 export type App = typeof app;
