@@ -212,12 +212,15 @@ export function validateSchoolReviewCsv(
     if (row.decision === "ambiguous" && row.correctedStandardName) {
       issue("Leave correctedStandardName empty for an ambiguous decision");
     }
+    if (row.decision === "out-of-catalog" && row.correctedStandardName) {
+      issue("Leave correctedStandardName empty for an out-of-catalog decision");
+    }
     const rowErrors = errors.filter((error) => error.reviewId === row.reviewId);
     if (rowErrors.length === 0) validDecisions.push(row);
   }
   const invalidReviewIds = new Set(errors.map((error) => error.reviewId));
   const verifiedDecisions = validDecisions.filter((row) => !invalidReviewIds.has(row.reviewId));
-  const decisionCounts = { correct: 0, incorrect: 0, ambiguous: 0 };
+  const decisionCounts = { correct: 0, incorrect: 0, ambiguous: 0, "out-of-catalog": 0 };
   for (const row of verifiedDecisions) {
     decisionCounts[row.decision as keyof typeof decisionCounts] += 1;
   }
