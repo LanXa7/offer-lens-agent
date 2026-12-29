@@ -155,6 +155,9 @@ const verifyCode = useMutation({
           </p>
         </div>
       </section>
+      <RouterLink v-if="accountEmail" class="link link-primary" to="/settings"
+        >模型服务设置</RouterLink
+      >
     </section>
   </main>
 </template>
