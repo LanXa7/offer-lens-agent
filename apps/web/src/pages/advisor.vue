@@ -28,13 +28,14 @@ const askMutation = useMutation({
     return response.data as AdvisorResponse;
   },
   onSuccess: (response) => {
+    const oversized = isOversizedResponse(response);
     messages.value.push({
       id: crypto.randomUUID(),
       role: "assistant",
-      text: response.answer,
-      traces: response.traces,
+      text: oversized ? "返回结果超过安全显示长度。请缩小比较范围后重试。" : response.answer,
+      traces: oversized ? [] : response.traces,
       status: response.status,
-      oversized: isOversizedResponse(response),
+      oversized,
     });
     requestError.value = "";
   },
