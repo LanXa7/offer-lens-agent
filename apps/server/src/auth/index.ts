@@ -12,8 +12,6 @@ export function authModule() {
       return { status: "sent" as const }
     })
     .post("/verify", { body: "verifyCode" }, async ({ body, jwt }) => {
-      const account = await verifyCode(body)
-      const token = await jwt.sign({ sub: account.id })
-      return { account, token }
+      return verifyCode(body, (id) => jwt.sign({ sub: id }))
     })
 }

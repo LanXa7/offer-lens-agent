@@ -41,8 +41,14 @@ const verifyCode = useMutation({
       email: email.value.trim(),
       code: code.value,
     })
-    if (result.error || !result.data || !("account" in result.data) || !("token" in result.data)) {
+    if (result.status === 401) {
       throw new Error("验证码无效或已过期，请检查后重试")
+    }
+    if (result.status === 429) {
+      throw new Error("验证码错误次数过多，请稍后重试")
+    }
+    if (result.error || !result.data || !("account" in result.data) || !("token" in result.data)) {
+      throw new Error("登录服务暂时不可用，请稍后重试")
     }
     setAuthToken(result.data.token, result.data.account.email)
     return result.data.account

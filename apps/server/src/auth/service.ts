@@ -84,7 +84,8 @@ export async function requestCode(input: AuthModel["requestCode"]): Promise<void
 
 export async function verifyCode(
   input: AuthModel["verifyCode"],
-): Promise<{ id: string; email: string }> {
+  signToken: (accountId: string) => Promise<string>,
+) {
   const email = normalizeEmail(input.email)
   const lockKey = emailKey(email, "locked")
   if (await redis.exists(lockKey)) {
@@ -92,30 +93,41 @@ export async function verifyCode(
   }
 
   const codeKey = emailKey(email, "code")
-  const isValidCode = await redis.eval(
-    "local code = redis.call('GET', KEYS[1]); if code and code == ARGV[1] then redis.call('DEL', KEYS[1]); return 1; end; return 0",
-    1,
-    codeKey,
-    input.code,
-  )
-  if (isValidCode !== 1) {
+  const storedCode = await redis.get(codeKey)
+  if (storedCode !== input.code) {
     await incrementFailureCount(email)
     throw new AuthError("邮箱或验证码错误", 401, "AUTH_CODE_INVALID")
   }
 
-  await redis.del(emailKey(email, "failures"))
-  const result = await sql
-    .createInsert(Account, "id", "email")
-    .row(nextId(), email)
-    .onConflict("email")
-    .doFakeUpdate()
-    .returning("id", "email")
-    .execute()
+  const result = await sql.execute(() => {
+    return sql
+      .createInsert(Account, "id", "email")
+      .row(nextId(), email)
+      .onConflict("email")
+      .doFakeUpdate()
+      .returning("id", "email")
+      .execute()
+  })
   const row = result.rows[0]
   if (!row) {
     throw new Error("Account could not be created")
   }
 
   const [id, accountEmail] = row
-  return { id, email: accountEmail }
+  const token = await signToken(id)
+
+  // 写库和签名期间可能已重发或完成登录，只允许一个请求消费原验证码。
+  const consumed = await redis.eval(
+    `if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+     redis.call('DEL', KEYS[1], KEYS[2])
+     return 1`,
+    2,
+    codeKey,
+    emailKey(email, "failures"),
+    input.code,
+  )
+  if (consumed !== 1) {
+    throw new AuthError("邮箱或验证码错误", 401, "AUTH_CODE_INVALID")
+  }
+  return { account: { id, email: accountEmail }, token }
 }

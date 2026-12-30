@@ -10,7 +10,7 @@ if (!connectionString) {
 }
 
 export const pool = new Pool({ connectionString })
-export const driver = new Postgres17Driver(pool)
+const driver = new Postgres17Driver(pool)
 export const entityManager = EntityManager.of(import.meta.dir, "./../model")
 export const sql = newSqlClient(driver, {
   entityManager,

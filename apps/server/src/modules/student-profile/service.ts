@@ -15,19 +15,27 @@ type ApplicationPatch = StudentProfileModel["updateApplication"]
 
 export class StudentProfileBusinessService {
   private static async ensureProfile(accountId: string): Promise<string> {
-    await sql
-      .createInsert(ApplicantProfile, "id", "accountId")
-      .row(nextId(), accountId)
-      .onConflict("accountId")
-      .doNothing()
-      .execute()
-    const profile = await sql
-      .createQuery(ApplicantProfile, (q, item) => {
-        q.where(item.accountId.eq(accountId))
-        return q.select(item.id)
-      })
-      .fetchRequired()
-    return profile
+    const query = sql.createQuery(ApplicantProfile, (q, item) => {
+      q.where(item.accountId.eq(accountId))
+      return q.select(item.id)
+    })
+    const existing = await query.fetchOptional()
+    if (existing) return existing
+
+    const id = nextId()
+    try {
+      await sql.execute(() =>
+        sql.createInsert(ApplicantProfile, "id", "accountId").row(id, accountId).execute(),
+      )
+      return id
+    } catch (error) {
+      // 首次登录时，资料和申请列表可能同时初始化同一份资料。
+      if (error instanceof Error && "code" in error && error.code === "23505") {
+        const created = await query.fetchOptional()
+        if (created) return created
+      }
+      throw error
+    }
   }
 
   static async getProfile(accountId: string) {
