@@ -224,7 +224,7 @@ describe("advisor read-only tools", () => {
           stopReason: "toolUse",
         },
       ),
-      fauxAssistantMessage(fauxText("The historical corpus has 12 cases from 2019–2023.")),
+      fauxAssistantMessage(fauxText("历史数据包含 2019 至 2023 年的 12 条案例。")),
     ])
     const list = mockFn(async () => ({
       items: [],
@@ -233,6 +233,7 @@ describe("advisor read-only tools", () => {
       pageSize: 1,
     }))
 
+    const streamFn = vi.fn<typeof models.streamSimple>(models.streamSimple.bind(models))
     const result = await runAdvisor(
       {
         accountId: "account-17",
@@ -243,13 +244,17 @@ describe("advisor read-only tools", () => {
           scoreRisk: mockFn(),
         },
         model: faux.getModel(),
-        streamFn: models.streamSimple.bind(models),
+        streamFn,
       },
       "Compare Example University admissions using historical cases",
     )
 
     expect(list).toHaveBeenCalledOnce()
-    expect(result.answer).toContain("12 cases")
+    expect(streamFn.mock.calls[0]?.[1].messages[0]).toMatchObject({
+      role: "system",
+      content: expect.stringContaining("使用简体中文回复"),
+    })
+    expect(result.answer).toContain("12 条案例")
     expect(result.traces).toEqual([
       {
         type: "tool-start",
@@ -286,6 +291,7 @@ describe("advisor read-only tools", () => {
     )
 
     expect(result.status).toBe("out-of-scope")
+    expect(result.answer).toContain("比较美国院校和项目")
     expect(result.traces).toEqual([])
     expect(streamFn).not.toHaveBeenCalled()
   })
@@ -312,7 +318,7 @@ describe("advisor read-only tools", () => {
     )
 
     expect(result.status).toBe("timed-out")
-    expect(result.answer).toContain("Retry")
+    expect(result.answer).toContain("请缩小问题范围后重试")
   })
 
   it("returns an interrupted result when the request signal is aborted", async () => {
@@ -338,7 +344,7 @@ describe("advisor read-only tools", () => {
     )
 
     expect(result.status).toBe("cancelled")
-    expect(result.answer).toContain("stopped")
+    expect(result.answer).toContain("请求已停止")
   })
 })
 

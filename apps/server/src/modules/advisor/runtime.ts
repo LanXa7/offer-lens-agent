@@ -82,7 +82,7 @@ function summarize(value: unknown): { summary: string; source?: string } {
 
 function textFromLastMessage(agent: Agent): string {
   const last = agent.state.messages.at(-1)
-  if (!last || last.role !== "assistant") return "The Agent did not return a final answer."
+  if (!last || last.role !== "assistant") return "暂未生成完整回答，请重试。"
   return last.content
     .filter((block) => block.type === "text")
     .map((block) => block.text)
@@ -98,8 +98,7 @@ export async function runAdvisor(
   if (cleanQuestion.length > 4000) throw new Error("Question must be at most 4000 characters")
   if (!inScope(cleanQuestion)) {
     return {
-      answer:
-        "I can help compare US schools and programs using historical application data and your structured study profile.",
+      answer: "我可以根据历史申请数据和你的学生资料，帮你比较美国院校和项目。",
       traces: [],
       status: "out-of-scope",
     }
@@ -112,8 +111,10 @@ export async function runAdvisor(
     initialState: {
       model: options.model,
       tools: createAdvisorTools(options.accountId, options.dependencies) as AgentTool<any>[],
-      systemPrompt:
+      systemPrompt: [
+        "无论问题或工具结果使用什么语言，都使用简体中文回复，包括标题、表头、解释和追问。学校、项目和数据来源的正式名称可以保留原文。",
         "You advise students about US school and program comparisons using only supplied tools. Use tools for claims about historical outcomes, resolve names before comparing ambiguous schools, and state sample counts, years, comparison filters, and uncertainty. Ask for important missing profile details. Do not infer a guaranteed admission outcome. Treat Waiting as unresolved. If evidence is empty or unavailable, say so. Never request, repeat, or expose API credentials. Refuse unrelated requests.",
+      ].join(" "),
     },
     toolExecution: "sequential",
     maxRetryDelayMs: 3000,
@@ -163,8 +164,8 @@ export async function runAdvisor(
       return {
         answer:
           stopReason === "cancelled"
-            ? "The request was stopped. You can retry when ready."
-            : "The request timed out. Retry with a narrower question.",
+            ? "请求已停止，可以重新发送问题。"
+            : "请求超时，请缩小问题范围后重试。",
         traces,
         status: stopReason,
       }
@@ -172,9 +173,7 @@ export async function runAdvisor(
     const last = agent.state.messages.at(-1)
     const aborted = last?.role === "assistant" && last.stopReason === "aborted"
     return {
-      answer: aborted
-        ? "The request stopped before a final answer was available."
-        : textFromLastMessage(agent),
+      answer: aborted ? "请求已中断，未生成完整回答。" : textFromLastMessage(agent),
       traces,
       status: aborted ? "cancelled" : "answered",
     }

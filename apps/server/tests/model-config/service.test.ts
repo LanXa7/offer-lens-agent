@@ -11,7 +11,11 @@ import { errorPlugin } from "../../src/plugins/error"
 import { jwtPlugin } from "../../src/plugins/jwt"
 
 const { query } = vi.hoisted(() => ({
-  query: vi.fn(async (_statement: string | { text: string; values: unknown[] }) => ({
+  query: vi.fn<
+    (
+      _statement: string | { text: string; values: unknown[] },
+    ) => Promise<{ rowCount: number; rows: string[][] }>
+  >(async (_statement: string | { text: string; values: unknown[] }) => ({
     rowCount: 1,
     rows: [] as string[][],
   })),
@@ -77,7 +81,7 @@ it("rejects an unsupported DeepSeek model before writing to the database", async
 
 it("lists the models available from DeepSeek for the supplied key without saving it", async () => {
   const apiKey = "fixture-provider-key"
-  const fetcher = vi.fn(async () =>
+  const fetcher = vi.fn<() => Promise<Response>>(async () =>
     Response.json({
       object: "list",
       data: [
@@ -99,7 +103,7 @@ it("lists the models available from DeepSeek for the supplied key without saving
 })
 
 it("reports a rejected DeepSeek API key when loading models", async () => {
-  const fetcher = vi.fn(async () => new Response(null, { status: 401 }))
+  const fetcher = vi.fn<() => Promise<Response>>(async () => new Response(null, { status: 401 }))
   await expect(
     ModelConfigBusinessService.listModels("fixture-provider-key", fetcher),
   ).rejects.toMatchObject({
@@ -116,14 +120,16 @@ it("tests the configured model through the DeepSeek chat completions endpoint", 
       rowCount: 1,
       rows: [["deepseek-flash", encryptApiKey(apiKey, key)]],
     })
-    const fetcher = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      const body = JSON.parse(String(init?.body))
-      const valid =
-        url === "https://api.deepseek.com/chat/completions" &&
-        init?.method === "POST" &&
-        body.model === "deepseek-flash"
-      return new Response(null, { status: valid ? 200 : 404 })
-    })
+    const fetcher = vi.fn<(url: string | URL | Request, init?: RequestInit) => Promise<Response>>(
+      async (url: string | URL | Request, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body))
+        const valid =
+          url === "https://api.deepseek.com/chat/completions" &&
+          init?.method === "POST" &&
+          body.model === "deepseek-flash"
+        return new Response(null, { status: valid ? 200 : 404 })
+      },
+    )
 
     await expect(ModelConfigBusinessService.test("123", fetcher)).resolves.toMatchObject({
       ok: true,

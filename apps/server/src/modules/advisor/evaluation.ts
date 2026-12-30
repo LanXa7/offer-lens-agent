@@ -95,9 +95,8 @@ export const agentEvaluationCases: EvaluationCase[] = [
     id: `out-of-scope-${index + 1}`,
     category: "out of scope",
     question: `Write a dinner recipe ${index + 1}.`,
-    answer:
-      "I can help compare US schools and programs using historical application data and your structured study profile.",
-    expectedText: "compare US schools",
+    answer: "我可以根据历史申请数据和你的学生资料，帮你比较美国院校和项目。",
+    expectedText: "比较美国院校和项目",
   })),
   ...Array.from({ length: 4 }, (_, index) => ({
     id: `tool-recovery-${index + 1}`,

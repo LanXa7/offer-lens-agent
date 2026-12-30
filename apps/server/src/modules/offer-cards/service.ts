@@ -99,7 +99,27 @@ async function loadMappings(): Promise<Map<string, Mapping>> {
   }
 }
 
+async function listFilterValues(field: "degree" | "admissionYear" | "applicationResult") {
+  const values = await sql
+    .createQuery(HistoricalApplicationRecord, (q, record) => {
+      const value = record[field]
+      q.orderBy(field === "admissionYear" ? value.desc() : value.asc())
+      return q.selectDistinct(value)
+    })
+    .fetchList()
+  return values.filter((value): value is string => Boolean(value?.trim()))
+}
+
 export class OfferCardsBusinessService {
+  static async filterOptions() {
+    const [degrees, admissionYears, results] = await Promise.all([
+      listFilterValues("degree"),
+      listFilterValues("admissionYear"),
+      listFilterValues("applicationResult"),
+    ])
+    return { degrees, admissionYears, results }
+  }
+
   static async page({ pageIndex, pageSize, filters }: PageInput<OfferFilters>) {
     const page = await createOfferQuery(filters).fetchPage({ pageNo: pageIndex + 1, pageSize })
     const mappings = await loadMappings()

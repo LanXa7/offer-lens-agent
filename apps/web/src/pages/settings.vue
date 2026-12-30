@@ -106,7 +106,7 @@ const deleteConfig = useMutation({
 <template>
   <main class="min-h-screen px-5 py-12">
     <section class="mx-auto w-full max-w-2xl">
-      <RouterLink class="link link-primary text-sm" to="/">返回首页</RouterLink>
+      <RouterLink class="link link-primary text-sm" to="/dashboard">返回首页</RouterLink>
       <h1 class="mt-5 text-3xl font-bold tracking-tight">模型服务</h1>
       <p class="mt-2 text-base-content/70">连接 OpenAI-compatible 模型，为后续建议提供模型能力。</p>
 

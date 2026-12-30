@@ -44,6 +44,7 @@
       "dependencies": {
         "@elysia/eden": "rc",
         "@tanstack/vue-query": "5.109.0",
+        "markdown-it": "15.2.2",
         "vue": "3.5.48",
         "vue-router": "5.7.7",
       },

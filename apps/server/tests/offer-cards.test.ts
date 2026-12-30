@@ -86,6 +86,28 @@ describe("historical OfferCard API", () => {
     expect(response.status).toBe(404)
   })
 
+  it("returns filter options only to authenticated users", async () => {
+    const options = {
+      degrees: ["MS", "PhD"],
+      admissionYears: ["2025", "2024"],
+      results: ["AD无奖", "Reject"],
+    }
+    const filterOptions = vi
+      .spyOn(OfferCardsBusinessService, "filterOptions")
+      .mockResolvedValue(options)
+    const app = offerCardsModule()
+    const url = "http://localhost/offers/filter-options"
+
+    const unauthorized = await app.handle(new Request(url))
+    expect(unauthorized.status).toBe(401)
+    expect(filterOptions).not.toHaveBeenCalled()
+
+    const response = await app.handle(new Request(url, { headers: await authorizationHeaders() }))
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual(options)
+    expect(filterOptions).toHaveBeenCalledOnce()
+  })
+
   it("requires authentication before reading historical offers", async () => {
     const page = vi.spyOn(OfferCardsBusinessService, "page")
     const response = await offerCardsModule().handle(

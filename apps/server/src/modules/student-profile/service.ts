@@ -51,23 +51,22 @@ export class StudentProfileBusinessService {
 
   static async updateProfile(accountId: string, input: ProfileInput) {
     const profileId = await this.ensureProfile(accountId)
-    await sql
-      .createUpdate(ApplicantProfile, (u, profile) => {
-        u.set("undergraduateSchool", input.undergraduateSchool)
-        u.set("undergraduateSchoolRank", input.undergraduateSchoolRank)
-        u.set("undergraduateMajor", input.undergraduateMajor)
-        u.set("undergraduateGpa", input.undergraduateGpa)
-        u.set("graduateSchool", input.graduateSchool)
-        u.set("graduateMajor", input.graduateMajor)
-        u.set("graduateGpa", input.graduateGpa)
-        u.set("toeflTotal", input.toeflTotal)
-        u.set("greTotal", input.greTotal)
-        u.set("targetDegree", input.targetDegree)
-        u.set("targetMajor", input.targetMajor)
-        u.set("targetAdmissionYear", input.targetAdmissionYear)
-        u.where(profile.id.eq(profileId))
-      })
-      .execute()
+    const update = sql.createUpdate(ApplicantProfile, (u, profile) => {
+      u.set("undergraduateSchool", input.undergraduateSchool)
+      u.set("undergraduateSchoolRank", input.undergraduateSchoolRank)
+      u.set("undergraduateMajor", input.undergraduateMajor)
+      u.set("undergraduateGpa", input.undergraduateGpa)
+      u.set("graduateSchool", input.graduateSchool)
+      u.set("graduateMajor", input.graduateMajor)
+      u.set("graduateGpa", input.graduateGpa)
+      u.set("toeflTotal", input.toeflTotal)
+      u.set("greTotal", input.greTotal)
+      u.set("targetDegree", input.targetDegree)
+      u.set("targetMajor", input.targetMajor)
+      u.set("targetAdmissionYear", input.targetAdmissionYear)
+      u.where(profile.id.eq(profileId))
+    })
+    await sql.execute(() => update.execute())
     return this.getProfile(accountId)
   }
 
@@ -84,7 +83,7 @@ export class StudentProfileBusinessService {
 
   static async createApplication(accountId: string, input: ApplicationInput) {
     const profileId = await this.ensureProfile(accountId)
-    const inserted = await sql
+    const insert = sql
       .createInsert(
         Application,
         "id",
@@ -109,7 +108,7 @@ export class StudentProfileBusinessService {
         input.result,
       )
       .returning("id")
-      .execute()
+    const inserted = await sql.execute(() => insert.execute())
     return { id: inserted.rows[0], ...input }
   }
 
@@ -130,7 +129,7 @@ export class StudentProfileBusinessService {
       u.where(application.id.eq(applicationId))
       u.where(application.profileId.eq(profileId))
     })
-    if (!(await update.execute()).affectedRowCount) return null
+    if (!(await sql.execute(() => update.execute())).affectedRowCount) return null
     return sql
       .createQuery(Application, (q, application) => {
         q.where(application.id.eq(applicationId))
@@ -142,11 +141,10 @@ export class StudentProfileBusinessService {
 
   static async deleteApplication(accountId: string, applicationId: string) {
     const profileId = await this.ensureProfile(accountId)
-    const result = await sql
-      .createDelete(Application, (application) => {
-        return dsl.and(application.id.eq(applicationId), application.profileId.eq(profileId))
-      })
-      .execute()
+    const deletion = sql.createDelete(Application, (application) => {
+      return dsl.and(application.id.eq(applicationId), application.profileId.eq(profileId))
+    })
+    const result = await sql.execute(() => deletion.execute())
     return result.affectedRowCount > 0
   }
 }

@@ -9,6 +9,7 @@ export function offerCardsModule() {
     .guard({ requireAccount: "请先登录后查看历史 Offer" })
     .model(offerCardsModels)
     .post("/", { body: "search" }, ({ body }) => OfferCardsBusinessService.page(body))
+    .get("/filter-options", () => OfferCardsBusinessService.filterOptions())
     .get("/:offerId", ({ params, set }) =>
       OfferCardsBusinessService.detail(params.offerId).then((offer) => {
         if (!offer) {

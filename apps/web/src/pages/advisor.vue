@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref } from "vue"
 import { useMutation } from "@tanstack/vue-query"
 import { eden } from "../api/eden"
+import AdvisorMarkdown from "../components/AdvisorMarkdown.vue"
 import {
   isOversizedResponse,
   uncertaintyLabel,
@@ -94,7 +95,7 @@ onUnmounted(stop)
         </div>
         <nav class="flex gap-2" aria-label="主要导航">
           <RouterLink to="/offers" class="btn btn-ghost btn-sm">历史 Offer</RouterLink>
-          <RouterLink to="/" class="btn btn-ghost btn-sm">首页</RouterLink>
+          <RouterLink to="/dashboard" class="btn btn-ghost btn-sm">首页</RouterLink>
         </nav>
       </header>
 
@@ -120,16 +121,20 @@ onUnmounted(stop)
           :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
         >
           <div
-            class="w-full max-w-3xl rounded-box p-4"
+            class="w-full min-w-0 max-w-3xl rounded-box p-4"
             :class="
               message.role === 'user'
                 ? 'bg-primary text-primary-content sm:max-w-[85%]'
                 : 'bg-base-200'
             "
           >
-            <p class="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
+            <p
+              v-if="message.role === 'user'"
+              class="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed"
+            >
               {{ message.text }}
             </p>
+            <AdvisorMarkdown v-else :text="message.text" />
             <p
               v-if="message.oversized"
               class="mt-3 rounded-lg bg-warning/15 p-3 text-sm"
@@ -143,15 +148,14 @@ onUnmounted(stop)
             >
               {{ uncertaintyLabel(message.status) }}
             </p>
-            <section
+            <details
               v-if="message.traces?.length"
-              class="mt-4 border-t border-base-300 pt-3"
-              aria-label="工具活动与来源"
+              class="collapse collapse-arrow mt-4 border-t border-base-300"
             >
-              <h3 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+              <summary class="collapse-title min-h-0 py-3 ps-0 text-sm font-medium">
                 工具活动与来源
-              </h3>
-              <ol class="mt-2 space-y-2">
+              </summary>
+              <ol class="collapse-content space-y-2 px-0">
                 <li
                   v-for="(trace, index) in message.traces"
                   :key="`${index}-${trace.tool}`"
@@ -189,7 +193,7 @@ onUnmounted(stop)
                   </p>
                 </li>
               </ol>
-            </section>
+            </details>
           </div>
         </article>
 

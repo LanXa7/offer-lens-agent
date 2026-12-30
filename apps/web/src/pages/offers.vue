@@ -8,7 +8,6 @@ const router = useRouter()
 const isAuthenticated = ref(hasAuthToken())
 if (!isAuthenticated.value) void router.replace("/")
 
-const search = ref("")
 const school = ref("")
 const program = ref("")
 const degree = ref("")
@@ -20,7 +19,6 @@ const pageSize = 12
 const selectedId = ref<string>()
 
 const filters = computed(() => ({
-  q: search.value || null,
   school: school.value || null,
   program: program.value || null,
   degree: degree.value || null,
@@ -30,6 +28,18 @@ const filters = computed(() => ({
   pageIndex: pageIndex.value,
   pageSize,
 }))
+const filterOptionsQuery = useQuery({
+  queryKey: ["offer-filter-options"],
+  enabled: isAuthenticated,
+  queryFn: async () => {
+    const response = await eden.offers["filter-options"].get()
+    if (response.error || !response.data || !("degrees" in response.data)) {
+      throw response.error ?? new Error("Offer filter options request failed")
+    }
+    return response.data
+  },
+})
+const filterOptions = computed(() => filterOptionsQuery.data.value)
 const offersQuery = useQuery({
   queryKey: ["offers", filters],
   enabled: isAuthenticated,
@@ -85,20 +95,11 @@ function resetPage() {
             浏览匿名历史申请结果，比较项目和结构化背景信息。
           </p>
         </div>
-        <RouterLink to="/" class="btn btn-ghost">返回主页</RouterLink>
+        <RouterLink to="/dashboard" class="btn btn-ghost">返回主页</RouterLink>
       </header>
 
-      <section class="card bg-base-100 shadow-sm" aria-label="搜索与筛选">
+      <section class="card bg-base-100 shadow-sm" aria-label="筛选条件">
         <div class="card-body gap-4">
-          <label class="block min-w-0">
-            <span class="mb-2 block text-sm font-medium">关键词</span>
-            <input
-              v-model="search"
-              class="input input-bordered h-12 w-full"
-              placeholder="学校、项目、专业、年份或结果"
-              @input="resetPage"
-            />
-          </label>
           <div class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <label class="block min-w-0">
               <span class="mb-2 block text-sm font-medium">学校</span>
@@ -113,26 +114,63 @@ function resetPage() {
               />
             </label>
             <label class="block min-w-0">
-              <span class="mb-2 block text-sm font-medium">学位</span>
-              <input v-model="degree" class="input input-bordered h-12 w-full" @input="resetPage" />
-            </label>
-            <label class="block min-w-0">
               <span class="mb-2 block text-sm font-medium">专业</span>
               <input v-model="major" class="input input-bordered h-12 w-full" @input="resetPage" />
             </label>
             <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">学位</span>
+              <select
+                v-model="degree"
+                class="select h-12 w-full"
+                :disabled="!filterOptions"
+                @change="resetPage"
+              >
+                <option value="">不限学位</option>
+                <option v-for="option in filterOptions?.degrees" :key="option" :value="option">
+                  {{ option }}
+                </option>
+              </select>
+            </label>
+            <label class="block min-w-0">
               <span class="mb-2 block text-sm font-medium">入学年份</span>
-              <input
+              <select
                 v-model="admissionYear"
-                class="input input-bordered h-12 w-full"
-                inputmode="numeric"
-                @input="resetPage"
-              />
+                class="select h-12 w-full"
+                :disabled="!filterOptions"
+                @change="resetPage"
+              >
+                <option value="">不限年份</option>
+                <option
+                  v-for="option in filterOptions?.admissionYears"
+                  :key="option"
+                  :value="option"
+                >
+                  {{ option }}
+                </option>
+              </select>
             </label>
             <label class="block min-w-0">
               <span class="mb-2 block text-sm font-medium">结果</span>
-              <input v-model="result" class="input input-bordered h-12 w-full" @input="resetPage" />
+              <select
+                v-model="result"
+                class="select h-12 w-full"
+                :disabled="!filterOptions"
+                @change="resetPage"
+              >
+                <option value="">不限结果</option>
+                <option v-for="option in filterOptions?.results" :key="option" :value="option">
+                  {{ option }}
+                </option>
+              </select>
             </label>
+          </div>
+          <div
+            v-if="filterOptionsQuery.isError.value && !filterOptions"
+            class="alert alert-error"
+            role="alert"
+          >
+            <span>下拉选项暂时无法加载。</span>
+            <button class="btn btn-sm" @click="filterOptionsQuery.refetch()">重试</button>
           </div>
         </div>
       </section>
@@ -221,7 +259,7 @@ function resetPage() {
         </section>
         <section v-else class="rounded-box bg-base-100 px-6 py-12 text-center">
           <h2 class="text-lg font-semibold">没有找到匹配记录</h2>
-          <p class="mt-2 text-sm text-base-content/65">调整关键词或筛选条件后再试。</p>
+          <p class="mt-2 text-sm text-base-content/65">调整筛选条件后再试。</p>
         </section>
         <nav v-if="offersQuery.data.value.total" class="join flex justify-center" aria-label="分页">
           <button class="btn join-item" :disabled="pageIndex <= 0" @click="pageIndex--">
