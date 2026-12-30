@@ -17,7 +17,10 @@ export function getAccountEmail() {
   return accountEmail
 }
 
-export const eden = treaty<App>(typeof window === "undefined" ? "http://localhost:3000" : "/api", {
+const apiBaseUrl = typeof window === "undefined" ? "http://localhost:3000" : "/api"
+
+export const eden = treaty<App>(apiBaseUrl, {
+  keepDomain: true,
   onRequest: (_path, options) => {
     if (!authToken) {
       return
