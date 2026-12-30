@@ -50,7 +50,7 @@
     bun run --cwd apps/server data:resolve-schools
     bun run --cwd apps/server data:validate-school-reviews
 
-先检查 data/derived/school-review-queue.json 和配套指南，在 data/derived/school-review-decisions.csv 录入人工决定，再运行 review 验证命令。该 CSV 是人工维护的派生产物，源数据保持不变。当前仓库验证报告为 0/30 完成，实际人工复核仍待项目维护者完成，不能把示例或自动匹配当成人工确认。入库前需已启动 PostgreSQL 并应用迁移。
+先检查 data/derived/school-review-queue.json 和配套指南，在 data/derived/school-review-decisions.csv 录入人工决定，再运行 review 验证命令。该 CSV 是人工维护的派生产物，源数据保持不变。当前仓库验证报告为 30/30 完成，包含正确、错误、歧义和目录外决定，入库前需已启动 PostgreSQL 并应用迁移。
 
     bun run --cwd apps/server data:import
 

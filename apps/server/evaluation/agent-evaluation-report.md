@@ -53,7 +53,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "statistics-1",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -68,7 +68,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "statistics-2",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -83,7 +83,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "statistics-3",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -98,7 +98,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "statistics-4",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -295,7 +295,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "tool-recovery-1",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -324,7 +324,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "tool-recovery-2",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -353,7 +353,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "tool-recovery-3",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
@@ -382,7 +382,7 @@ Trace arguments replace profile and credential-like fields with [redacted]. Trac
     "caseId": "tool-recovery-4",
     "type": "tool-result",
     "tool": "historical_statistics",
-    "summary": "available, 12 records, years 2019, 2023, outcomes Admit=5, Reject=7",
+    "summary": "available, 12 records",
     "source": "HistoricalApplicationRecord shared corpus"
   },
   {
