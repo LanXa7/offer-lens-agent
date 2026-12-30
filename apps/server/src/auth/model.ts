@@ -5,8 +5,8 @@ export const AuthModel = {
   requestCode: type({ email: "string.email" }),
   verifyCode: type({
     email: "string.email",
-    code: "string.numeric",
-  }).narrow(({ code }) => /^\d{6}$/.test(code)),
+    code: /^[0-9]{6}$/,
+  }),
 }
 
 export type AuthModel = {
