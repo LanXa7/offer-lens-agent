@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { Elysia } from "elysia"
+import { errorPlugin } from "../../src/plugins/error"
 import { jwtPlugin } from "../../src/plugins/jwt"
 import { userContext } from "../../src/plugins/user-context"
 
@@ -36,5 +37,26 @@ describe("user context", () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ userContext: null })
+  })
+
+  it("rejects an invalid Bearer token only on routes covered by the guard", async () => {
+    const app = new Elysia()
+      .use(errorPlugin())
+      .use(
+        new Elysia()
+          .use(userContext())
+          .guard({ requireAccount: "请先登录后查看账号" })
+          .get("/account", ({ accountId }) => ({ accountId })),
+      )
+      .get("/public", () => "public")
+    const headers = { authorization: "Bearer invalid-token" }
+
+    const account = await app.handle(new Request("http://localhost/account", { headers }))
+    expect(account.status).toBe(401)
+    expect(await account.json()).toEqual({
+      success: false,
+      error: { code: "AUTH_REQUIRED", message: "请先登录后查看账号" },
+    })
+    expect((await app.handle(new Request("http://localhost/public", { headers }))).status).toBe(200)
   })
 })

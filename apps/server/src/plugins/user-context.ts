@@ -18,7 +18,11 @@ export function userContext() {
       requireAccount: (requirement: true | string) => ({
         derive({ userContext }) {
           if (!userContext?.accountId) {
-            throw new AuthError(requirement === true ? "请先登录" : requirement, 401, "AUTH_REQUIRED")
+            throw new AuthError(
+              requirement === true ? "请先登录" : requirement,
+              401,
+              "AUTH_REQUIRED",
+            )
           }
 
           return { accountId: userContext.accountId }

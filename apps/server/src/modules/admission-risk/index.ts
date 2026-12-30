@@ -7,9 +7,7 @@ export function admissionRiskModule() {
   return new Elysia({ prefix: "/internal/admission-risk" })
     .use(userContext())
     .model(AdmissionRiskModel)
-    .post(
-      "/v1/score",
-      { body: "score", requireAccount: true },
-      ({ body }) => scoreAdmissionRisk(body as AdmissionRiskRequest),
+    .post("/v1/score", { body: "score", requireAccount: true }, ({ body }) =>
+      scoreAdmissionRisk(body as AdmissionRiskRequest),
     )
 }
