@@ -67,21 +67,15 @@ const verifyCode = useMutation({
     <aside
       class="relative isolate flex min-h-84 overflow-hidden bg-[#17372e] px-6 py-7 text-[#f7f3e8] sm:min-h-100 sm:px-10 sm:py-9 lg:min-h-screen lg:px-14 lg:py-12 xl:px-20"
     >
+      <img
+        src="../assets/campus-dawn.webp"
+        alt=""
+        fetchpriority="high"
+        class="pointer-events-none absolute inset-0 size-full object-cover object-[70%_27%]"
+      />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_22%,rgba(198,211,173,0.2),transparent_34%),linear-gradient(145deg,#1f4036,#10251f_74%)]"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -right-44 top-[12%] h-128 w-lg rounded-full border border-[#f6efdc]/10"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -right-24 top-[22%] h-92 w-92 rounded-full border border-[#f6efdc]/10"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute bottom-[18%] right-[12%] h-3 w-3 rounded-full bg-[#dda87a] shadow-[0_0_0_12px_rgba(221,168,122,0.12)]"
+        class="pointer-events-none absolute inset-0 bg-linear-to-tr from-[#082823]/80 via-[#082823]/60 via-55% to-transparent to-75% lg:via-35% lg:to-65%"
       ></div>
 
       <div class="relative z-10 flex min-h-72 flex-1 flex-col justify-between gap-16 lg:min-h-0">
@@ -96,11 +90,13 @@ const verifyCode = useMutation({
 
         <div class="max-w-xl pb-3 sm:pb-8 lg:pb-[12vh]">
           <h1
-            class="max-w-[12ch] font-serif text-5xl leading-[1.08] tracking-tight sm:text-6xl xl:text-7xl"
+            class="max-w-[12ch] font-serif text-[min(11vw,3rem)] leading-[1.08] tracking-tight sm:text-6xl xl:text-7xl"
           >
             把下一站，<br />看得更清楚。
           </h1>
-          <p class="mt-6 max-w-md text-base leading-7 text-[#f7f3e8]/72 sm:text-lg sm:leading-8">
+          <p
+            class="mt-6 max-w-md text-balance text-base leading-7 text-[#f7f3e8]/72 sm:text-lg sm:leading-8"
+          >
             整理每份申请，也用真实案例为决定多一点依据。
           </p>
         </div>
