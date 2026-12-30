@@ -12,6 +12,9 @@ export function modelConfigModule() {
     .put("/", { body: "replace" }, ({ accountId, body }) =>
       ModelConfigBusinessService.replace(accountId, body),
     )
+    .post("/models", { body: "listModels" }, ({ body }) =>
+      ModelConfigBusinessService.listModels(body.apiKey),
+    )
     .post("/test", ({ accountId }) => ModelConfigBusinessService.test(accountId))
     .delete("/", async ({ accountId }) => {
       await ModelConfigBusinessService.delete(accountId)

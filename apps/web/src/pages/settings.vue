@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
 import { eden } from "../api/eden"
 
 const queryClient = useQueryClient()
-const model = ref("deepseek-chat")
+const model = ref("")
 const apiKey = ref("")
 const errorMessage = ref("")
 const successMessage = ref("")
@@ -19,6 +19,24 @@ const configQuery = useQuery({
   },
 })
 const savedConfig = computed(() => configQuery.data.value ?? null)
+
+const loadModels = useMutation({
+  mutationFn: async () => {
+    const key = apiKey.value
+    const result = await eden["model-config"].models.post({ apiKey: key })
+    if (key !== apiKey.value) return []
+    if (result.error || !result.data) throw new Error("无法获取模型列表，请稍后重试")
+    if ("success" in result.data) throw new Error(result.data.error.message)
+    return result.data.models
+  },
+  onSuccess: (models) => {
+    if (!models.length) return
+    if (!models.some(({ id }) => id === model.value)) model.value = models[0].id
+  },
+})
+watch(apiKey, () => loadModels.reset(), { flush: "sync" })
+const modelOptions = computed(() => loadModels.data.value ?? [])
+const canSave = computed(() => modelOptions.value.some(({ id }) => id === model.value))
 
 const saveConfig = useMutation({
   mutationFn: async () => {
@@ -73,7 +91,7 @@ const deleteConfig = useMutation({
   },
   onSuccess: async () => {
     apiKey.value = ""
-    model.value = "deepseek-chat"
+    model.value = ""
     errorMessage.value = ""
     successMessage.value = "模型配置已删除"
     await queryClient.invalidateQueries({ queryKey: ["model-config"] })
@@ -93,22 +111,12 @@ const deleteConfig = useMutation({
       <p class="mt-2 text-base-content/70">连接 OpenAI-compatible 模型，为后续建议提供模型能力。</p>
 
       <div class="card mt-8 border border-base-300 bg-base-100 shadow-sm">
-        <form class="card-body gap-5" @submit.prevent="saveConfig.mutate()">
+        <form class="card-body gap-5" @submit.prevent="canSave && saveConfig.mutate()">
           <label class="form-control">
             <span class="label-text mb-2">服务商</span>
             <select class="select select-bordered w-full" disabled>
               <option value="deepseek">DeepSeek</option>
             </select>
-          </label>
-          <label class="form-control">
-            <span class="label-text mb-2">模型名称</span>
-            <input
-              v-model="model"
-              class="input input-bordered w-full"
-              autocomplete="off"
-              required
-              maxlength="100"
-            />
           </label>
           <div v-if="savedConfig" class="rounded-box bg-base-200 px-4 py-3 text-sm">
             <span class="font-medium">已配置</span>
@@ -126,6 +134,35 @@ const deleteConfig = useMutation({
             />
           </label>
           <p class="text-xs text-base-content/60">密钥由服务器加密保存，保存后不会再次显示。</p>
+          <button
+            class="btn btn-outline self-start"
+            type="button"
+            :disabled="!apiKey.trim() || loadModels.isPending.value || saveConfig.isPending.value"
+            @click="loadModels.mutate()"
+          >
+            <span
+              v-if="loadModels.isPending.value"
+              class="loading loading-spinner loading-xs"
+            ></span>
+            获取模型
+          </button>
+          <label class="form-control">
+            <span class="label-text mb-2">模型名称</span>
+            <select v-model="model" class="select w-full" :disabled="!modelOptions.length" required>
+              <template v-if="!modelOptions.length">
+                <option v-if="savedConfig" :value="savedConfig.model">
+                  {{ savedConfig.model }}
+                </option>
+                <option v-else value="">请先获取模型</option>
+              </template>
+              <option v-for="option in modelOptions" :key="option.id" :value="option.id">
+                {{ option.name }}
+              </option>
+            </select>
+          </label>
+          <div v-if="loadModels.error.value" class="alert alert-error py-3 text-sm" role="alert">
+            {{ loadModels.error.value.message }}
+          </div>
           <div v-if="errorMessage" class="alert alert-error py-3 text-sm" role="alert">
             {{ errorMessage }}
           </div>
@@ -136,7 +173,7 @@ const deleteConfig = useMutation({
             <button
               class="btn btn-primary"
               type="submit"
-              :disabled="!model || !apiKey || saveConfig.isPending.value"
+              :disabled="!canSave || loadModels.isPending.value || saveConfig.isPending.value"
             >
               <span
                 v-if="saveConfig.isPending.value"
