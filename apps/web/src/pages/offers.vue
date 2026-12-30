@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { useQuery } from "@tanstack/vue-query"
-import { eden } from "../api/eden"
+import { useRouter } from "vue-router"
+import { eden, hasAuthToken } from "../api/eden"
+
+const router = useRouter()
+const isAuthenticated = ref(hasAuthToken())
+if (!isAuthenticated.value) void router.replace("/")
 
 const search = ref("")
 const school = ref("")
@@ -27,6 +32,7 @@ const filters = computed(() => ({
 }))
 const offersQuery = useQuery({
   queryKey: ["offers", filters],
+  enabled: isAuthenticated,
   queryFn: async () => {
     const response = await eden.offers.post(filters.value)
     if (response.error || !response.data || !("items" in response.data)) {
@@ -37,7 +43,7 @@ const offersQuery = useQuery({
 })
 const detailQuery = useQuery({
   queryKey: ["offer-detail", selectedId],
-  enabled: computed(() => Boolean(selectedId.value)),
+  enabled: computed(() => isAuthenticated.value && Boolean(selectedId.value)),
   queryFn: async () => {
     const response = await eden.offers({ offerId: selectedId.value! }).get()
     if (response.error || !response.data || !("school" in response.data)) {
@@ -69,7 +75,7 @@ function resetPage() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-base-200 px-4 py-8 sm:px-8">
+  <main v-if="isAuthenticated" class="min-h-screen bg-base-200 px-4 py-8 sm:px-8">
     <div class="mx-auto max-w-6xl space-y-6">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -84,43 +90,49 @@ function resetPage() {
 
       <section class="card bg-base-100 shadow-sm" aria-label="搜索与筛选">
         <div class="card-body gap-4">
-          <label class="form-control"
-            ><span class="label-text mb-2">关键词</span
-            ><input
+          <label class="block min-w-0">
+            <span class="mb-2 block text-sm font-medium">关键词</span>
+            <input
               v-model="search"
-              class="input input-bordered w-full"
+              class="input input-bordered h-12 w-full"
               placeholder="学校、项目、专业、年份或结果"
               @input="resetPage"
-          /></label>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <label class="form-control"
-              ><span class="label-text mb-2">学校</span
-              ><input v-model="school" class="input input-bordered" @input="resetPage"
-            /></label>
-            <label class="form-control"
-              ><span class="label-text mb-2">项目</span
-              ><input v-model="program" class="input input-bordered" @input="resetPage"
-            /></label>
-            <label class="form-control"
-              ><span class="label-text mb-2">学位</span
-              ><input v-model="degree" class="input input-bordered" @input="resetPage"
-            /></label>
-            <label class="form-control"
-              ><span class="label-text mb-2">专业</span
-              ><input v-model="major" class="input input-bordered" @input="resetPage"
-            /></label>
-            <label class="form-control"
-              ><span class="label-text mb-2">入学年份</span
-              ><input
+            />
+          </label>
+          <div class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">学校</span>
+              <input v-model="school" class="input input-bordered h-12 w-full" @input="resetPage" />
+            </label>
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">项目</span>
+              <input
+                v-model="program"
+                class="input input-bordered h-12 w-full"
+                @input="resetPage"
+              />
+            </label>
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">学位</span>
+              <input v-model="degree" class="input input-bordered h-12 w-full" @input="resetPage" />
+            </label>
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">专业</span>
+              <input v-model="major" class="input input-bordered h-12 w-full" @input="resetPage" />
+            </label>
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">入学年份</span>
+              <input
                 v-model="admissionYear"
-                class="input input-bordered"
+                class="input input-bordered h-12 w-full"
                 inputmode="numeric"
                 @input="resetPage"
-            /></label>
-            <label class="form-control"
-              ><span class="label-text mb-2">结果</span
-              ><input v-model="result" class="input input-bordered" @input="resetPage"
-            /></label>
+              />
+            </label>
+            <label class="block min-w-0">
+              <span class="mb-2 block text-sm font-medium">结果</span>
+              <input v-model="result" class="input input-bordered h-12 w-full" @input="resetPage" />
+            </label>
           </div>
         </div>
       </section>

@@ -1,6 +1,5 @@
 import { Elysia } from "elysia"
 import { AuthError } from "../../error"
-import { errorPlugin } from "../../plugins/error"
 import { userContext } from "../../plugins/user-context"
 import type { UserContext } from "../../plugins/user-context"
 import { StudentProfileModel, type StudentProfileModel as StudentProfileInput } from "./model"
@@ -15,7 +14,6 @@ function requireAccount(accountId: string | undefined) {
 
 export function studentProfileModule() {
   return new Elysia({ prefix: "/student-profile" })
-    .use(errorPlugin())
     .use(userContext())
     .model(StudentProfileModel)
     .get("/", ({ userContext }) =>

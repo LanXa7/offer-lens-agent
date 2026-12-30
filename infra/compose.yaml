@@ -26,6 +26,9 @@ services:
       dockerfile: infra/Dockerfile
     working_dir: /workspace
     command: sh -c "bun apps/server/src/db/migrate.ts apply && bun apps/server/src/data/cli.ts import && bun apps/server/src/index.ts"
+    env_file:
+      - path: ../.env.dev
+        required: false
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/offer_lens
       REDIS_URL: redis://redis:6379

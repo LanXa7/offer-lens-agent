@@ -1,12 +1,10 @@
 import { Elysia } from "elysia"
-import { errorPlugin } from "../plugins/error"
 import { jwtPlugin } from "../plugins/jwt"
 import { requestCode, verifyCode } from "./service"
 import { AuthModel } from "./model"
 
 export function authModule() {
   return new Elysia({ prefix: "/auth" })
-    .use(errorPlugin())
     .use(jwtPlugin())
     .model(AuthModel)
     .post("/code", { body: "requestCode" }, async ({ body }) => {

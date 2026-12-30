@@ -1,9 +1,6 @@
 import { Elysia } from "elysia"
+import { AuthError } from "../error"
 import { jwtPlugin } from "./jwt"
-
-export type UserContext = {
-  accountId: string
-} | null
 
 export function userContext() {
   return new Elysia({ name: "user-context" })
@@ -16,5 +13,16 @@ export function userContext() {
       return {
         userContext: payload && typeof payload.sub === "string" ? { accountId: payload.sub } : null,
       }
+    })
+    .macro({
+      requireAccount: (requirement: true | string) => ({
+        derive({ userContext }) {
+          if (!userContext?.accountId) {
+            throw new AuthError(requirement === true ? "请先登录" : requirement, 401, "AUTH_REQUIRED")
+          }
+
+          return { accountId: userContext.accountId }
+        },
+      }),
     })
 }

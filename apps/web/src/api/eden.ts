@@ -2,23 +2,29 @@ import { treaty } from "@elysia/eden"
 import type { App } from "../../../server/src/app"
 
 let authToken: string | undefined
+let accountEmail: string | undefined
 
-export function setAuthToken(token: string) {
+export function setAuthToken(token: string, email?: string) {
   authToken = token
+  accountEmail = token ? email : undefined
 }
 
-export const eden = treaty<App>(
-  import.meta.env.VITE_API_BASE_URL ??
-    (typeof window === "undefined" ? "http://localhost:3000" : "/api"),
-  {
-    onRequest: (_path, options) => {
-      if (!authToken) {
-        return
-      }
+export function hasAuthToken() {
+  return Boolean(authToken)
+}
 
-      const headers = new Headers(options.headers)
-      headers.set("Authorization", `Bearer ${authToken}`)
-      return { ...options, headers }
-    },
+export function getAccountEmail() {
+  return accountEmail
+}
+
+export const eden = treaty<App>(typeof window === "undefined" ? "http://localhost:3000" : "/api", {
+  onRequest: (_path, options) => {
+    if (!authToken) {
+      return
+    }
+
+    const headers = new Headers(options.headers)
+    headers.set("Authorization", `Bearer ${authToken}`)
+    return { ...options, headers }
   },
-)
+})

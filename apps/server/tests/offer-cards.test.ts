@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { Elysia } from "elysia"
 import { offerCardsModule } from "../src/modules/offer-cards"
 import { OfferCardsBusinessService } from "../src/modules/offer-cards/service"
+import { jwtPlugin } from "../src/plugins/jwt"
 import { PageInput } from "../src/shared/page-input"
 
 vi.mock("../src/db", () => ({ sql: {} }))
 
 afterEach(() => vi.restoreAllMocks())
+
+async function authorizationHeaders() {
+  const signer = new Elysia().use(jwtPlugin()).get("/token", ({ jwt }) => jwt.sign({ sub: "123" }))
+  const token = await (await signer.handle(new Request("http://localhost/token"))).text()
+  return { authorization: `Bearer ${token}` }
+}
 
 describe("historical OfferCard API", () => {
   it("passes filters and zero-based pagination to the business service", async () => {
@@ -18,7 +26,7 @@ describe("historical OfferCard API", () => {
     const response = await offerCardsModule().handle(
       new Request("http://localhost/offers/", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(await authorizationHeaders()) },
         body: JSON.stringify({
           school: "North",
           admissionYear: "2022",
@@ -60,7 +68,7 @@ describe("historical OfferCard API", () => {
     const response = await offerCardsModule().handle(
       new Request("http://localhost/offers/", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(await authorizationHeaders()) },
         body: JSON.stringify(input),
       }),
     )
@@ -71,8 +79,24 @@ describe("historical OfferCard API", () => {
 
   it("returns a not-found response for a missing detail record", async () => {
     vi.spyOn(OfferCardsBusinessService, "detail").mockResolvedValue(null)
-    const response = await offerCardsModule().handle(new Request("http://localhost/offers/missing"))
+    const response = await offerCardsModule().handle(
+      new Request("http://localhost/offers/missing", { headers: await authorizationHeaders() }),
+    )
 
     expect(response.status).toBe(404)
+  })
+
+  it("requires authentication before reading historical offers", async () => {
+    const page = vi.spyOn(OfferCardsBusinessService, "page")
+    const response = await offerCardsModule().handle(
+      new Request("http://localhost/offers/", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+      }),
+    )
+
+    expect(response.status).toBe(401)
+    expect(page).not.toHaveBeenCalled()
   })
 })

@@ -4,6 +4,8 @@ import { AuthError } from "../error"
 import { Account } from "../model/account"
 import { nextId } from "../shared/id"
 import type { AuthModel } from "./model"
+import { redis } from "../middleware/redis"
+import { sql } from "../db"
 
 const CODE_TTL_SECONDS = 180
 const SEND_COOLDOWN_SECONDS = 60
@@ -42,7 +44,6 @@ function getMailer() {
 }
 
 async function incrementFailureCount(email: string): Promise<void> {
-  const { redis } = await import("../middleware/redis")
   const key = emailKey(email, "failures")
   await redis.eval(
     "local count = redis.call('INCR', KEYS[1]); if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]); end; if count >= tonumber(ARGV[2]) then redis.call('SET', KEYS[2], '1', 'EX', ARGV[3]); end; return count",
@@ -56,7 +57,6 @@ async function incrementFailureCount(email: string): Promise<void> {
 }
 
 export async function requestCode(input: AuthModel["requestCode"]): Promise<void> {
-  const { redis } = await import("../middleware/redis")
   const email = normalizeEmail(input.email)
   const sendKey = emailKey(email, "send-cooldown")
   const accepted = await redis.set(sendKey, "1", "EX", SEND_COOLDOWN_SECONDS, "NX")
@@ -85,7 +85,6 @@ export async function requestCode(input: AuthModel["requestCode"]): Promise<void
 export async function verifyCode(
   input: AuthModel["verifyCode"],
 ): Promise<{ id: string; email: string }> {
-  const { redis } = await import("../middleware/redis")
   const email = normalizeEmail(input.email)
   const lockKey = emailKey(email, "locked")
   if (await redis.exists(lockKey)) {
@@ -105,7 +104,6 @@ export async function verifyCode(
   }
 
   await redis.del(emailKey(email, "failures"))
-  const { sql } = await import("../db")
   const result = await sql
     .createInsert(Account, "id", "email")
     .row(nextId(), email)

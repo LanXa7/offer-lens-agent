@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { authModule } from "../../src/auth"
 import { normalizeEmail } from "../../src/auth/service"
+
+vi.mock("../../src/middleware/redis", () => ({ redis: {} }))
+vi.mock("../../src/db", () => ({ sql: {} }))
 
 describe("email authentication models", () => {
   it("trims email whitespace, preserves local-part case, and lowercases the domain", () => {

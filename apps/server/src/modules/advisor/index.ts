@@ -1,7 +1,6 @@
 import { Elysia } from "elysia"
-import { AuthError } from "../../error/auth-error"
 import { userContext } from "../../plugins/user-context"
-import { AdvisorModel, type AdvisorModel as AdvisorInput } from "./model"
+import { AdvisorModel } from "./model"
 import type { AdvisorRunResult } from "./runtime"
 
 type AskAdvisor = (
@@ -25,18 +24,7 @@ export function advisorModule(ask: AskAdvisor = askWithConfiguredModel) {
     .model(AdvisorModel)
     .post(
       "/ask",
-      { body: "ask" },
-      async ({
-        userContext,
-        body,
-        request,
-      }: {
-        userContext: { accountId: string } | null
-        body: AdvisorInput["ask"]
-        request: Request
-      }) => {
-        if (!userContext) throw new AuthError("请先登录后再使用 Agent", 401, "AUTH_REQUIRED")
-        return ask(userContext.accountId, body.question, request.signal)
-      },
+      { body: "ask", requireAccount: "请先登录后再使用 Agent" },
+      ({ accountId, body, request }) => ask(accountId, body.question, request.signal),
     )
 }

@@ -1,33 +1,20 @@
 import { Elysia } from "elysia"
-import { AuthError } from "../../error/auth-error"
 import { userContext } from "../../plugins/user-context"
-import { ModelConfigModel, type ModelConfigModel as ModelConfigValues } from "./model"
+import { ModelConfigModel } from "./model"
 import { ModelConfigBusinessService } from "./service"
-
-function accountId(context: { userContext: { accountId: string } | null }): string {
-  if (!context.userContext) throw new AuthError("请先登录", 401, "AUTH_REQUIRED")
-  return context.userContext.accountId
-}
 
 export function modelConfigModule() {
   return new Elysia({ prefix: "/model-config" })
     .use(userContext())
+    .guard({ requireAccount: true })
     .model(ModelConfigModel)
-    .get("/", ({ userContext }) => ModelConfigBusinessService.get(accountId({ userContext })))
-    .put(
-      "/",
-      { body: "replace" },
-      ({
-        userContext,
-        body,
-      }: {
-        userContext: { accountId: string } | null
-        body: ModelConfigValues["replace"]
-      }) => ModelConfigBusinessService.replace(accountId({ userContext }), body),
+    .get("/", ({ accountId }) => ModelConfigBusinessService.get(accountId))
+    .put("/", { body: "replace" }, ({ accountId, body }) =>
+      ModelConfigBusinessService.replace(accountId, body),
     )
-    .post("/test", ({ userContext }) => ModelConfigBusinessService.test(accountId({ userContext })))
-    .delete("/", async ({ userContext }) => {
-      await ModelConfigBusinessService.delete(accountId({ userContext }))
+    .post("/test", ({ accountId }) => ModelConfigBusinessService.test(accountId))
+    .delete("/", async ({ accountId }) => {
+      await ModelConfigBusinessService.delete(accountId)
       return { deleted: true as const }
     })
 }

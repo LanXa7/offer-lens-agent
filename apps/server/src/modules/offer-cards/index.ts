@@ -1,9 +1,12 @@
 import { Elysia } from "elysia"
+import { userContext } from "../../plugins/user-context"
 import { offerCardsModels } from "./model"
 import { OfferCardsBusinessService } from "./service"
 
 export function offerCardsModule() {
   return new Elysia({ prefix: "/offers" })
+    .use(userContext())
+    .guard({ requireAccount: "请先登录后查看历史 Offer" })
     .model(offerCardsModels)
     .post("/", { body: "search" }, ({ body }) => OfferCardsBusinessService.page(body))
     .get("/:offerId", ({ params, set }) =>

@@ -14,6 +14,7 @@ export const app = new Elysia()
   .use(
     cors({
       origin: process.env.WEB_ORIGIN ?? "http://localhost:5173",
+      methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS", "HEAD"],
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   )
